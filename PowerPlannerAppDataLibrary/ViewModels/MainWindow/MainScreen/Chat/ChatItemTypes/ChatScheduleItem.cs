@@ -23,6 +23,9 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
         [Description("Optional room of the schedule (or a URL if it's an online class).")]
         public string Room { get; set; }
 
+        [Description("An array of dates that this schedule does not occur on.")]
+        public DateOnly[] ExcludedDates { get; set; }
+
         public ChatScheduleItem(ViewItemSchedule schedule) : base(schedule)
         {
             DayOfWeek = schedule.DayOfWeek;
@@ -30,6 +33,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
             EndTime = TimeOnly.FromDateTime(schedule.EndTimeInSchoolTime);
             WeekType = schedule.ScheduleWeek;
             Room = schedule.Room;
+            ExcludedDates = schedule.VEvent?.ExcludedDates ?? null;
         }
     }
 }

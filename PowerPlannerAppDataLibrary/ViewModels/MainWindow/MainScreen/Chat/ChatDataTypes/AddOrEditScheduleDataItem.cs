@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Text;
 using ToolsPortable;
 
@@ -107,6 +108,21 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                     Apply = (dataItem, value) =>
                     {
                         dataItem.Room = value;
+                    }
+                },
+
+                new Property<DateOnly[]>
+                {
+                    Name = "excludedDates",
+                    Description = "An array of dates that this schedule does not occur on.",
+                    WhenAdding = PropertyPresence.Optional,
+                    WhenEditing = PropertyPresence.Optional,
+                    Apply = (dataItem, value) =>
+                    {
+                        dataItem.SetVEvent(new PowerPlannerSending.VEvent
+                        {
+                            ExcludedDates = value.Distinct().ToArray()
+                        });
                     }
                 }
             ];

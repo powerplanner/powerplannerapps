@@ -56,6 +56,14 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                 var enumNames = Enum.GetNames(enumType);
                 properties.Add("enum", new JsonArray(enumNames.Select(i => JsonValue.Create(i)).ToArray()));
             }
+            else if (typeof(T) == typeof(DateOnly[]))
+            {
+                properties.Add("items", new JsonObject
+                {
+                    ["type"] = "string",
+                    ["format"] = "date"
+                });
+            }
 
             return properties;
         }
@@ -95,6 +103,10 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                 else if (typeof(T).IsEnum)
                 {
                     return "string";
+                }
+                else if (typeof(T).IsArray)
+                {
+                    return "array";
                 }
                 else
                 {
@@ -156,6 +168,24 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
             {
                 string colorString = value.GetString();
                 Value = (T)(object)ColorTranslator.FromHtml(colorString);
+            }
+            else if (typeof(T) == typeof(DateOnly[]))
+            {
+                if (value.ValueKind != JsonValueKind.Array)
+                {
+                    throw new ArgumentException($"Value for property '{Name}' must be an array");
+                }
+
+                List<DateOnly> dateList = new List<DateOnly>();
+                foreach (var item in value.EnumerateArray())
+                {
+                    if (item.ValueKind != JsonValueKind.String)
+                    {
+                        throw new ArgumentException($"Each item in the array for property '{Name}' must be a string representing a date.");
+                    }
+                    dateList.Add(DateOnly.Parse(item.GetString()));
+                }
+                Value = (T)(object)(dateList.ToArray());
             }
             else
             {

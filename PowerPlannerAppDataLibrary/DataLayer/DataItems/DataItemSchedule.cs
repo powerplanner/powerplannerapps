@@ -100,6 +100,35 @@ namespace PowerPlannerAppDataLibrary.DataLayer.DataItems
             set { SetValue(LocationLongitudeProperty, value); }
         }
 
+        public VEvent GetVEvent()
+        {
+            if (string.IsNullOrWhiteSpace(Details))
+            {
+                return new VEvent();
+            }
+            else
+            {
+                try
+                {
+                    return Serialization.PowerPlannerJson.Deserialize<VEvent>(Details);
+                }
+                catch
+                {
+                    return new VEvent();
+                }
+            }
+        }
+
+        public void SetVEvent(VEvent vEvent)
+        {
+            if (vEvent == null)
+            {
+                vEvent = new VEvent();
+            }
+
+            Details = Serialization.PowerPlannerJson.Serialize(vEvent);
+        }
+
         #region AppointmentLocalId
 
         [Column("AppointmentLocalId")]
