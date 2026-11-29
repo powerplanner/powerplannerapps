@@ -166,7 +166,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                 new Property<double>
                 {
                     Name = "overriddenGrade",
-                    Description = "The overridden grade for the class (as a percent from 0.0 to 1.0). To remove the overridden grade, send -1.",
+                    Description = "The overridden grade for the class (as a percent from 0 - 100). To remove the overridden grade, send -1.",
                     WhenAdding = PropertyPresence.Optional,
                     WhenEditing = PropertyPresence.Optional,
                     Apply = (dataItem, value) =>
@@ -176,7 +176,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                             throw new ArgumentException("Overridden grade cannot be less than -1.");
                         }
 
-                        dataItem.OverriddenGrade = value;
+                        dataItem.OverriddenGrade = value == -1 ? -1 : value / 100;
                     }
                 },
 
@@ -212,12 +212,12 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                 new Property<double>
                 {
                     Name = "passingGrade",
-                    Description = "If the class is a pass/fail class, this specifies the passing grade for the class, as a percent from 0.0 to 1.0. If the class is not a pass/fail class, this value is insignificant.",
+                    Description = "If the class is a pass/fail class, this specifies the passing grade for the class, as a percent from 0 to 100. If the class is not a pass/fail class, this value is insignificant.",
                     WhenAdding = PropertyPresence.Optional,
                     WhenEditing = PropertyPresence.Optional,
                     Apply = (dataItem, value) =>
                     {
-                        dataItem.PassingGrade = value;
+                        dataItem.PassingGrade = value == -1 ? -1 : value / 100;
                     }
                 }
             ];

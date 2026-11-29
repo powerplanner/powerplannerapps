@@ -69,7 +69,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
         [Description("Whether the class uses GPA numbers, or if it's a pass/fail class.")]
         public GpaType GpaType { get; set; }
 
-        [Description("If it's a pass/fail class, this specifies the passing grade for the class, as a percent from 0.0 to 1.0.")]
+        [Description("If it's a pass/fail class, this specifies the passing grade for the class, as a percent from 0 to 100.")]
         public double? PassingGrade { get; set; }
 
         [Description("Optional start date of the class, if it starts later than the semester itself.")]
@@ -78,7 +78,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
         [Description("Optional end date of the class, if it ends earlier than the semester itself.")]
         public DateOnly? EndDate { get; set; }
 
-        [Description("The student's current calculated grade percent for the class, expressed as a double from 0.0 to 1.0.")]
+        [Description("The student's current calculated grade percent for the class, expressed as a double from 0 to 100.")]
         public double CalculatedGrade { get; set; }
 
         [Description("Optional user-specified override for the student's grade percent for the class, replacing the calculated grade.")]
@@ -96,12 +96,12 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
             Credits = c.Credits == PowerPlannerSending.Grade.NO_CREDITS ? null : c.Credits;
             StartDate = c.StartDate == DateValues.UNASSIGNED ? null : DateOnly.FromDateTime(c.StartDate);
             EndDate = c.EndDate == DateValues.UNASSIGNED ? null : DateOnly.FromDateTime(c.EndDate);
-            CalculatedGrade = c.CalculatedGrade;
-            OverriddenGrade = c.OverriddenGrade == PowerPlannerSending.Grade.UNGRADED ? null : c.OverriddenGrade;
+            CalculatedGrade = c.CalculatedGrade * 100;
+            OverriddenGrade = c.OverriddenGrade == PowerPlannerSending.Grade.UNGRADED ? null : c.OverriddenGrade * 100;
             CalculatedGpa = c.CalculatedGPA;
             OverriddenGpa = c.OverriddenGPA == PowerPlannerSending.Grade.UNGRADED ? null : c.OverriddenGPA;
             GpaType = c.GpaType;
-            PassingGrade = c.PassingGrade == PowerPlannerSending.Grade.UNGRADED ? null : c.PassingGrade;
+            PassingGrade = c.PassingGrade == PowerPlannerSending.Grade.UNGRADED ? null : c.PassingGrade * 100;
         }
     }
 }

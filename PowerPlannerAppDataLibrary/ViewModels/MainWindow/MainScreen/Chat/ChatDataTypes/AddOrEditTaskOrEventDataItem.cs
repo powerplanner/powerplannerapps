@@ -161,17 +161,17 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                 Type == TaskOrEventType.Task ? new Property<double>
                 {
                     Name = "percentComplete",
-                    Description = "The percent complete of the task, from 0.0 to 1.0",
+                    Description = "The percent complete of the task, from 0 to 100. For example, 75 means 75% complete.",
                     WhenAdding = PropertyPresence.Optional,
                     WhenEditing = PropertyPresence.Optional,
                     Apply = (dataItem, value) =>
                     {
-                        if (value < 0 || value > 1)
+                        if (value < 0 || value > 100)
                         {
-                            throw new ArgumentException("Percent complete must be between 0.0 and 1.0");
+                            throw new ArgumentException("Percent complete must be between 0 and 100.");
                         }
 
-                        dataItem.PercentComplete = value;
+                        dataItem.PercentComplete = value / 100;
                     }
                 } : null,
 

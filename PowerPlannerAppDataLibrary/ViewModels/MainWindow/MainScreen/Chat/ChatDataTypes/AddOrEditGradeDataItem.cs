@@ -103,7 +103,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                 new Property<double>
                 {
                     Name = "gradeReceived",
-                    Description = "The number of points received for the grade. To clear the grade received and make this a not-yet-graded item, set this to -50.",
+                    Description = "The number of points received for the grade, relative to the gradeTotal. To clear the grade received and make this a not-yet-graded item, set this to -50.",
                     WhenAdding = PropertyPresence.Optional,
                     WhenEditing = PropertyPresence.Optional,
                     Apply = (dataItem, value) =>
@@ -115,7 +115,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                 new Property<double>
                 {
                     Name = "gradeTotal",
-                    Description = "The total number of points possible for the grade.",
+                    Description = "The total number of points possible for the grade. Typical values are 100, 50, etc.",
                     WhenAdding = PropertyPresence.Required,
                     WhenEditing = PropertyPresence.Optional,
                     Apply = (dataItem, value) =>

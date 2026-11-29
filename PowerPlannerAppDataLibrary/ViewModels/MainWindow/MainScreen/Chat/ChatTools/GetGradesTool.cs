@@ -24,10 +24,10 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatT
 
     internal class GradesResponse
     {
-        [Description("The actual calculated grade for the class, as a percent from 0.0 to 1.0.")]
+        [Description("The actual calculated grade for the class, as a percent from 0 to 100.")]
         public double CalculatedGrade { get; set; }
 
-        [Description("The overridden grade for the class, as a percent from 0.0 to 1.0. If there is no overridden grade, this will be null.")]
+        [Description("The overridden grade for the class, as a percent from 0 to 100. If there is no overridden grade, this will be null.")]
         public double? OverriddenGrade { get; set; }
 
         [Description("The calculated GPA for the class, as a number from 0.0 to 4.0, or higher based on custom grading scales.")]
@@ -48,13 +48,16 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatT
         [Description("Whether the class uses GPA numbers, or if it's a pass/fail class.")]
         public GpaType GpaType { get; set; }
 
-        [Description("If it's a pass/fail class, this specifies the passing grade for the class, as a percent from 0.0 to 1.0.")]
+        [Description("If it's a pass/fail class, this specifies the passing grade for the class, as a percent from 0 to 100.")]
         public double? PassingGrade { get; set; }
 
         [Description("The list of weight categories in the class. Each weight category contains a list of grades.")]
         [NotNull]
         [DisallowNull]
         public List<ChatWeightCategoryItem> WeightCategories { get; set; }
+
+        [Description("The grade scale for the class, defining a mapping from minimum grade percentages to GPA values.")]
+        public ChatGradeScaleItem[] GradeScale { get; set; }
     }
 
     internal class GetGradesTool : LocalTool<ClassInputParams, GradesResponse>
@@ -83,16 +86,17 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatT
 
             return new GradesResponse
             {
-                CalculatedGrade = viewItemsGroupClass.Class.CalculatedGrade,
-                OverriddenGrade = viewItemsGroupClass.Class.OverriddenGrade == PowerPlannerSending.Grade.UNGRADED ? null : viewItemsGroupClass.Class.OverriddenGrade,
+                CalculatedGrade = viewItemsGroupClass.Class.CalculatedGrade * 100,
+                OverriddenGrade = viewItemsGroupClass.Class.OverriddenGrade == PowerPlannerSending.Grade.UNGRADED ? null : viewItemsGroupClass.Class.OverriddenGrade * 100,
                 CalculatedGpa = viewItemsGroupClass.Class.CalculatedGPA,
                 OverriddenGpa = viewItemsGroupClass.Class.OverriddenGPA == PowerPlannerSending.Grade.UNGRADED ? null : viewItemsGroupClass.Class.OverriddenGPA,
                 DoesRoundGradesUp = viewItemsGroupClass.Class.DoesRoundGradesUp,
                 ShouldAverageGradeTotals = viewItemsGroupClass.Class.ShouldAverageGradeTotals,
                 Credits = viewItemsGroupClass.Class.Credits == PowerPlannerSending.Grade.NO_CREDITS ? null : viewItemsGroupClass.Class.Credits,
                 GpaType = viewItemsGroupClass.Class.GpaType,
-                PassingGrade = viewItemsGroupClass.Class.PassingGrade == PowerPlannerSending.Grade.UNGRADED ? null : viewItemsGroupClass.Class.PassingGrade,
-                WeightCategories = viewItemsGroupClass.Class.WeightCategories.Select(i => new ChatWeightCategoryItem(i)).ToList()
+                PassingGrade = viewItemsGroupClass.Class.PassingGrade == PowerPlannerSending.Grade.UNGRADED ? null : viewItemsGroupClass.Class.PassingGrade * 100,
+                WeightCategories = viewItemsGroupClass.Class.WeightCategories.Select(i => new ChatWeightCategoryItem(i)).ToList(),
+                GradeScale = viewItemsGroupClass.Class.GradeScales.Select(i => new ChatGradeScaleItem(i)).ToArray()
             };
         }
     }

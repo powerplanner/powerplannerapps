@@ -83,7 +83,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
         [DisallowNull]
         public TaskDueDateAndTime DueDateAndTime { get; set; }
 
-        [Description("The percent complete of the task, from 0.0 to 1.0.")]
+        [Description("The percent complete of the task, from 0 to 100. For example, 75 means 75% complete.")]
         public double PercentComplete { get; set; }
 
         [Description("The ID of the parent the task belongs to. Typically this is a class ID, but it can be a semester ID for \"no class\" tasks.")]
@@ -103,7 +103,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
             Details = StringTools.TrimLengthWithEllipses(task.Details, 100);
             Priority = task.Priority.Value == PowerPlannerSending.Priority.Normal ? null : task.Priority.Value;
             DueDateAndTime = TaskDueDateAndTime.FromViewItem(task);
-            PercentComplete = task.PercentComplete;
+            PercentComplete = task.PercentComplete * 100;
             ClassOrSemesterId = task.Class.Identifier;
             if (task.Checklist.Length > 0)
             {

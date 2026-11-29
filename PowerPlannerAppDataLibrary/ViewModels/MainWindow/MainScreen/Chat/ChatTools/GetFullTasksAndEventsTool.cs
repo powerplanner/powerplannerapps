@@ -14,14 +14,14 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatT
 {
     internal class GetFullTasksAndEventsToolRequest
     {
-        [Description("Required: The IDs of the semester to retrieve tasks and events from.")]
+        [Description("Required: The ID of the semester to retrieve tasks and events from.")]
         public required Guid SemesterId { get; set; }
 
         [Description("The IDs of the tasks to retrieve.")]
-        public required Guid[] Tasks { get; set; }
+        public Guid[] Tasks { get; set; }
 
         [Description("The IDs of the events to retrieve.")]
-        public required Guid[] Events { get; set; }
+        public Guid[] Events { get; set; }
     }
 
     internal class GetFullTasksAndEventsToolResponse
@@ -54,11 +54,11 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatT
 
             return new GetFullTasksAndEventsToolResponse
             {
-                Tasks = semesterItemsViewGroup.Items
+                Tasks = (parameters.Tasks == null || parameters.Tasks.Length == 0)? [] : semesterItemsViewGroup.Items
                     .OfType<ViewItemTaskOrEvent>()
                     .Where(i => i.Type == TaskOrEventType.Task && parameters.Tasks.Contains(i.Identifier))
                     .Select(i => new ChatFullTaskItem(i)).ToList(),
-                Events = semesterItemsViewGroup.Items
+                Events = (parameters.Events == null || parameters.Events.Length == 0) ? [] : semesterItemsViewGroup.Items
                     .OfType<ViewItemTaskOrEvent>()
                     .Where(i => i.Type == TaskOrEventType.Event && parameters.Events.Contains(i.Identifier))
                     .Select(i => new ChatFullEventItem(i)).ToList()

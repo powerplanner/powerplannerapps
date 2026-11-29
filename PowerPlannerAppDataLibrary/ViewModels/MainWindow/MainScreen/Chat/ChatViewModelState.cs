@@ -27,6 +27,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
         private const string TurnUrl = "https://powerplannerai-gjfgfzfecwhhapey.westus-01.azurewebsites.net/api/v1/ai/chat/turn";
         //private const string TurnUrl = "http://localhost:7074/api/v1/ai/chat/turn";
         private readonly MainScreenViewModel _mainScreenViewModel;
+        private Guid _chatSessionId = Guid.NewGuid();
 
         public ObservableCollection<ChatMessage> Messages { get; private init; } = [];
 
@@ -51,6 +52,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
 
         public void InitializeDefaultMessages()
         {
+            _chatSessionId = Guid.NewGuid();
             Messages.Add(new ChatMessage(ChatRole.Assistant, "How can I help you today?"));
         }
 
@@ -346,10 +348,11 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                     {
                         var props = new Dictionary<string, string>
                         {
+                            ["ChatSession"] = _chatSessionId.ToString(),
                             ["Successful"] = (errorMessage == null).ToString(),
                             ["UserMessages"] = Messages.Count(i => i.Role == ChatRole.User).ToString(),
                             ["ToolCallCount"] = Messages.SelectMany(i => i.Contents).OfType<FunctionCallContent>().Count().ToString(),
-                            ["ToolCalls"] = string.Join(";", Messages.SelectMany(i => i.Contents).OfType<FunctionCallContent>().Select(i => i.Name))
+                            ["ToolCalls"] = string.Join(";", Messages.SelectMany(i => i.Contents).OfType<FunctionCallContent>().Select(i => i.Name).Distinct())
                         };
 
                         if (errorMessage != null)
