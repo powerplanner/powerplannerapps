@@ -163,21 +163,7 @@ namespace PowerPlannerAppDataLibrary.ViewItems
             Room = schedule.Room;
             ScheduleWeek = schedule.ScheduleWeek;
 
-            if (string.IsNullOrWhiteSpace(schedule.Details))
-            {
-                VEvent = new VEvent();
-            }
-            else
-            {
-                try
-                {
-                    VEvent = Serialization.PowerPlannerJson.Deserialize<VEvent>(schedule.Details);
-                }
-                catch
-                {
-                    VEvent = new VEvent();
-                }
-            }
+            VEvent = schedule.GetVEvent();
         }
 
         public override int CompareTo(object obj)

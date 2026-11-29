@@ -1573,6 +1573,14 @@ namespace PowerPlannerAppDataLibrary.DataLayer
             RecursiveDeleteHelper(childrenToDelete, into, transaction: transaction);
         }
 
+        public async System.Threading.Tasks.Task<BaseDataItem[]> GetAllAsync(Guid[] identifiers)
+        {
+            using (await Locks.LockDataForReadAsync())
+            {
+                return FindAll(identifiers).ToArray();
+            }
+        }
+
         /// <summary>
         /// The app should effectively be restarted after this, since it's a destructive change, and all reminders should be reset, etc. The new IDs and relevant updated children are committed to the ChangedItems so they will be picked up on the next sync.
         /// </summary>
@@ -1942,6 +1950,11 @@ namespace PowerPlannerAppDataLibrary.DataLayer
         public DataItemGrade[] GetGradesUnderWeightCategories(Guid[] identifiers)
         {
             return LoadGradesByUpperIdentifiers(identifiers);
+        }
+
+        public DataItemMegaItem[] GetMegaItems(Guid[] identifiers)
+        {
+            return LoadMegaItemsByIdentifiers(identifiers);
         }
 
         public DataItemMegaItem GetMegaItem(Guid identifier)

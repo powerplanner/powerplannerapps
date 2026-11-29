@@ -112,6 +112,58 @@ namespace PowerPlannerAppDataLibrary.DataLayer.DataItems
             }
         }
 
+        public static void ToDbDateTimeForEvent(DateOnly date, TimeOptions timeOption, TimeOnly? startTime, TimeOnly? endTime, out DateTime dbDate, out DateTime dbEndTime)
+        {
+            dbDate = DateTime.SpecifyKind(date.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
+
+            if (timeOption == TimeOptions.Custom && startTime != null && endTime != null)
+            {
+                // For custom time, we simply set both properties as they are
+                dbEndTime = dbDate.Add(endTime.Value.ToTimeSpan());
+                return;
+            }
+
+            if (timeOption == TimeOptions.AllDay)
+            {
+                // For all day, we also just set the end date
+                dbEndTime = dbDate.AddDays(1).AddSeconds(-1);
+                return;
+            }
+
+            // Otherwise it's "during class", so we just set the end time
+            dbEndTime = PowerPlannerSending.DateValues.UNASSIGNED;
+        }
+
+        public static DateTime ToDbDateTimeForTask(DateOnly date, TimeOptions timeOption, TimeOnly? customTime)
+        {
+            var dateTime = DateTime.SpecifyKind(date.ToDateTime(TimeOnly.MinValue), DateTimeKind.Utc);
+
+            switch (timeOption)
+            {
+                case TimeOptions.BeforeClass:
+                    return dateTime.AddSeconds(1);
+
+                case TimeOptions.DuringClass:
+                    return dateTime.AddSeconds(2);
+
+                case TimeOptions.EndOfClass:
+                    return dateTime.AddSeconds(3);
+
+                case TimeOptions.Custom:
+                    if (customTime != null)
+                    {
+                        return dateTime.Add(new TimeSpan(customTime.Value.Hour, customTime.Value.Minute, 4));
+                    }
+                    break;
+
+                case TimeOptions.AllDay:
+                    return dateTime.AddDays(1).AddSeconds(-1);
+            }
+
+            // Start of class is default
+            return dateTime;
+        }
+
         #region Reminder
 
         public static readonly DataItemProperty ReminderProperty = DataItemProperty.Register(SyncPropertyNames.Reminder);

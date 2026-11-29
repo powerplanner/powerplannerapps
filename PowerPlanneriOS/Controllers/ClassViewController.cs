@@ -4,6 +4,7 @@ using InterfacesiOS.Views;
 using PowerPlannerAppDataLibrary;
 using PowerPlannerAppDataLibrary.App;
 using PowerPlannerAppDataLibrary.Extensions;
+using PowerPlannerAppDataLibrary.Helpers;
 using PowerPlannerAppDataLibrary.ViewItems;
 using PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Class;
 using PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Classes;
@@ -195,6 +196,8 @@ namespace PowerPlanneriOS.Controllers
                 Click = ViewModel.EditClassWithDetails
             };
 
+            var chatCommand = ToolbarHelper.ChatCommand(ViewModel.MainScreenViewModel);
+
             var deleteClass = new Vx.Views.MenuItem
             {
                 Text = R.S("String_DeleteClass"),
@@ -213,7 +216,8 @@ namespace PowerPlanneriOS.Controllers
                 ViewModel.CurrentPage = ClassViewModel.ClassPages.Details;
                 Toolbar.PrimaryCommands = new List<Vx.Views.MenuItem>
                 {
-                    editClass
+                    editClass,
+                    chatCommand
                 };
                 Toolbar.SecondaryCommands = new List<Vx.Views.MenuItem>
                 {
@@ -230,7 +234,8 @@ namespace PowerPlanneriOS.Controllers
                         Text = R.S("String_EditTimes"),
                         Glyph = MaterialDesign.MaterialDesignIcons.Edit,
                         Click = ViewModel.EditTimes
-                    }
+                    },
+                    chatCommand
                 };
                 Toolbar.SecondaryCommands = new List<Vx.Views.MenuItem>
                 {
@@ -259,7 +264,7 @@ namespace PowerPlanneriOS.Controllers
                 || currentController == _eventsViewController
                 || currentController == _gradesViewController)
             {
-                Toolbar.PrimaryCommands = new();
+                Toolbar.PrimaryCommands = [chatCommand];
                 Toolbar.SecondaryCommands = new List<Vx.Views.MenuItem>
                 {
                     editClass,
