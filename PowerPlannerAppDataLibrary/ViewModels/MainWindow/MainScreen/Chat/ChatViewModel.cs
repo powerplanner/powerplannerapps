@@ -259,7 +259,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
 
             return RenderApprovalMessage(
                 allSameTool ? $"{toolCalls[0].ToolDefinition.DisplayName ?? toolCalls[0].ToolDefinition.Name} ({toolCalls.Length} calls)" : $"{toolCalls.Length} tool calls",
-                allSameTool ? string.Join("\n", toolCalls.Select(tc => tc.GetDisplayDetails())) : string.Join("\n", toolCalls.Select(tc => tc.GetDisplayName() + " " + tc.GetDisplayDetails())),
+                string.Join("\n", toolCalls.Select(tc => tc.GetDisplayName() + " " + tc.GetDisplayDetails())),
                 isDestructive,
                 useDeleteButton: isDestructive && allSameTool,
                 tallHeight: true);
