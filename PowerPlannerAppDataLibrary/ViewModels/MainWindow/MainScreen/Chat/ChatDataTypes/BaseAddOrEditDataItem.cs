@@ -213,7 +213,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
 
         public abstract BaseDataItem CreateDataItem(AddOrEditMode mode);
 
-        public void PopulateDataItem(BaseDataItem dataItem, AddOrEditMode mode)
+        public virtual void PopulateDataItem(BaseDataItem dataItem, AddOrEditMode mode)
         {
             foreach (var property in Properties)
             {

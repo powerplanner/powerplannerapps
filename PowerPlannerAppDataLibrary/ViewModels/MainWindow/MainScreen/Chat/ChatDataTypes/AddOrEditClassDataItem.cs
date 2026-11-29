@@ -1,9 +1,14 @@
-﻿using PowerPlannerAppDataLibrary.DataLayer;
+﻿using PowerPlannerAppDataLibrary.App;
+using PowerPlannerAppDataLibrary.DataLayer;
 using PowerPlannerAppDataLibrary.DataLayer.DataItems;
+using PowerPlannerAppDataLibrary.DataLayer.DataItems.BaseItems;
+using PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatTools;
+using PowerPlannerSending;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
+using System.Security.Principal;
 using System.Text;
 using ToolsPortable;
 
@@ -219,8 +224,73 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                     {
                         dataItem.PassingGrade = value == -1 ? -1 : value / 100;
                     }
+                },
+
+                new ObjectArrayProperty
+                {
+                    Name = "gradeScale", // Don't change the name of this, we depend on it in PopulateDataItem.
+                    Description = "The grade scale for the class, defining a mapping from minimum grade percentages to GPA values. If not specified, the default grade scale will be used. To reset to the default grade scale, send an empty array.",
+                    WhenAdding = PropertyPresence.Optional,
+                    WhenEditing = PropertyPresence.Optional,
+                    ItemProperties = new NestedObject
+                    {
+                        NestedProperties =
+                        [
+                            new Property<double>
+                            {
+                                Name = "startGrade", // Don't change the name of this, we depend on it in PopulateDataItem.
+                                Description = "The start grade (inclusive). Typical range is 0 - 100. For example, this could be 90 for a 4.0 GPA scale item.",
+                                WhenAdding = PropertyPresence.Required,
+                                WhenEditing = PropertyPresence.Required,
+                                Apply = null // Irrelevant for nested properties
+                            },
+                            new Property<double>
+                            {
+                                Name = "gpaValue", // Don't change the name of this, we depend on it in PopulateDataItem.
+                                Description = "The GPA value for this grade scale item. For example, this could be 4.0 if the StartGrade is 90.",
+                                WhenAdding = PropertyPresence.Required,
+                                WhenEditing = PropertyPresence.Required,
+                                Apply = null // Irrelevant for nested properties
+                            }
+                        ]
+                    }
                 }
             ];
+        }
+
+        public override void PopulateDataItem(BaseDataItem dataItem, AddOrEditMode mode)
+        {
+            base.PopulateDataItem(dataItem, mode);
+
+            var c = (DataItemClass)dataItem;
+
+            var gradeScaleProperty = Properties.FirstOrDefault(p => p.Name == "gradeScale") as ObjectArrayProperty;
+            if (gradeScaleProperty != null && gradeScaleProperty.HasSetValue)
+            {
+                var gradeScaleItems = gradeScaleProperty.GetValue() as NestedObject[];
+                if (gradeScaleItems != null)
+                {
+                    // If none specified, reset to default grade scale if editing, otherwise leave as-is if adding.
+                    if (gradeScaleItems.Length == 0)
+                    {
+                        if (mode == AddOrEditMode.Edit)
+                        {
+                            c.SetGradeScales(PowerPlannerApp.Current.GetCurrentAccount().DefaultGradeScale);
+                        }
+                    }
+                    else
+                    {
+                        List<GradeScale> gradeScales = gradeScaleItems.Select(i =>
+                        {
+                            double startGrade = (double)i.GetValue("startGrade");
+                            double gpaValue = (double)i.GetValue("gpaValue");
+                            return new GradeScale(startGrade, gpaValue);
+                        }).ToList();
+                        gradeScales.Sort();
+                        c.SetGradeScales(gradeScales.ToArray());
+                    }
+                }
+            }
         }
     }
 }
