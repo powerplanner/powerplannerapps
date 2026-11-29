@@ -6,6 +6,7 @@ using PowerPlannerAppDataLibrary.Extensions;
 using PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatDataTypes;
 using PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatTools;
 using PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Class;
+using PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Schedule;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -737,21 +738,29 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
             {
                 if (_mainScreenViewModel.SelectedClass != null)
                 {
-                    yield return $"- Current open page: Class: \"{_mainScreenViewModel.SelectedClass.Name}\", ID: {_mainScreenViewModel.SelectedClass.Identifier}";
+                    yield return $"- Current displayed page: Class: \"{_mainScreenViewModel.SelectedClass.Name}\", ID: {_mainScreenViewModel.SelectedClass.Identifier}";
                     yield return $"  - Current page within class: {ClassViewModel.LastSelectedPage}";
                 }
                 else
                 {
-                    yield return "- Current open page: Classes";
+                    yield return "- Current displayed page: Classes";
                 }
             }
             else
             {
-                yield return $"- Current open page: {_mainScreenViewModel.SelectedItem}";
+                yield return $"- Current displayed page: {_mainScreenViewModel.SelectedItem}";
 
                 if (_mainScreenViewModel.SelectedItem == NavigationManager.MainMenuSelections.Calendar)
                 {
-                    yield return $"  - Current open month on calendar: {NavigationManager.GetDisplayMonth().ToString("yyyy-MM")}";
+                    yield return $"  - Current displayed month on calendar: {NavigationManager.GetDisplayMonth().ToString("yyyy-MM")}";
+                }
+
+                if (_mainScreenViewModel.SelectedItem == NavigationManager.MainMenuSelections.Schedule)
+                {
+                    if (_mainScreenViewModel.Content is ScheduleViewModel scheduleViewModel)
+                    {
+                        yield return $"  - Current displayed week on schedule: {DateTools.ToLocalizedString(scheduleViewModel.DisplayStartDate.DayOfWeek)} {scheduleViewModel.DisplayStartDate.ToString("yyyy-MM-dd")} - {DateTools.ToLocalizedString(scheduleViewModel.DisplayEndDate.DayOfWeek)} {scheduleViewModel.DisplayEndDate.ToString("yyyy-MM-dd")}, {scheduleViewModel.CurrentWeek.ToString()}";
+                    }
                 }
             }
         }
