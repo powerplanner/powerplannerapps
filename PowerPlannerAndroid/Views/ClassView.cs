@@ -265,6 +265,8 @@ namespace PowerPlannerAndroid.Views
                 Click = ViewModel.EditClassWithDetails
             };
 
+            var chatCommand = ToolbarHelper.ChatCommand(ViewModel.MainScreenViewModel);
+
             var deleteClass = new Vx.Views.MenuItem
             {
                 Text = R.S("String_DeleteClass"),
@@ -288,7 +290,9 @@ namespace PowerPlannerAndroid.Views
                             Text = R.S("String_EditTimes"),
                             Glyph = MaterialDesign.MaterialDesignIcons.Edit,
                             Click = ViewModel.EditTimes
-                        }
+                        },
+
+                        chatCommand
                     };
                     Toolbar.SecondaryCommands = new List<Vx.Views.MenuItem>
                     {
@@ -299,7 +303,7 @@ namespace PowerPlannerAndroid.Views
                 case ClassPagerAdapter.TASKS:
                 case ClassPagerAdapter.EVENTS:
                 case ClassPagerAdapter.GRADES:
-                    Toolbar.PrimaryCommands = new();
+                    Toolbar.PrimaryCommands = [chatCommand];
                     Toolbar.SecondaryCommands = new List<Vx.Views.MenuItem>
                     {
                         editClass,
@@ -309,7 +313,8 @@ namespace PowerPlannerAndroid.Views
                 default:
                     Toolbar.PrimaryCommands = new List<Vx.Views.MenuItem>
                     {
-                        editClass
+                        editClass,
+                        chatCommand
                     };
                     Toolbar.SecondaryCommands = new List<Vx.Views.MenuItem>
                     {
