@@ -2,6 +2,8 @@
 using PowerPlannerAppDataLibrary.Helpers;
 using PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatTools;
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -60,23 +62,19 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
             {
                 if (m.Role == ChatRole.Assistant)
                 {
-                    foreach (var toolCall in m.Contents.OfType<FunctionCallContent>())
+                    foreach (var group in ApprovedToolCallsGroupedWithCounts(m.Contents.OfType<FunctionCallContent>()))
                     {
-                        var localTool = _state.GetLocalTool(toolCall.Name);
-                        if (localTool != null)
+                        var localTool = group.Item1;
+                        var count = group.Item2;
+
+                        renderedMessages.Children.Add(new TextBlock
                         {
-                            if (!localTool.RequiresApproval || _state.HasBeenApproved(toolCall.CallId))
-                            {
-                                renderedMessages.Children.Add(new TextBlock
-                                {
-                                    Text = localTool.DisplayName ?? localTool.Name,
-                                    FontSize = Theme.Current.CaptionFontSize,
-                                    TextColor = Theme.Current.SubtleForegroundColor,
-                                    Margin = new Thickness(MESSAGE_INDENT + 6, 0, 0, MESSAGE_SPACING),
-                                    IsTextSelectionEnabled = true
-                                });
-                            }
-                        }
+                            Text = (localTool.DisplayName ?? localTool.Name) + (count > 1 ? $" ({count}x)" : ""),
+                            FontSize = Theme.Current.CaptionFontSize,
+                            TextColor = Theme.Current.SubtleForegroundColor,
+                            Margin = new Thickness(MESSAGE_INDENT + 6, 0, 0, MESSAGE_SPACING),
+                            IsTextSelectionEnabled = true
+                        });
                     }
 
                     if (!string.IsNullOrWhiteSpace(m.Text))
@@ -200,6 +198,28 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                     }
                 }
             };
+        }
+
+        private List<Tuple<LocalTool, int>> ApprovedToolCallsGroupedWithCounts(IEnumerable<FunctionCallContent> functionCalls)
+        {
+            List<Tuple<LocalTool, int>> grouped = [];
+            foreach (var toolCall in functionCalls)
+            {
+                var localTool = _state.GetLocalTool(toolCall.Name);
+                if (localTool != null && (!localTool.RequiresApproval || _state.HasBeenApproved(toolCall.CallId)))
+                {
+                    var mostRecent = grouped.LastOrDefault();
+                    if (mostRecent == null || mostRecent.Item1.Name != localTool.Name)
+                    {
+                        grouped.Add(new Tuple<LocalTool, int>(localTool, 1));
+                    }
+                    else
+                    {
+                        grouped[grouped.Count - 1] = new Tuple<LocalTool, int>(mostRecent.Item1, mostRecent.Item2 + 1);
+                    }
+                }
+            }
+            return grouped;
         }
 
         private View RenderMessageFromAgent(string text)
