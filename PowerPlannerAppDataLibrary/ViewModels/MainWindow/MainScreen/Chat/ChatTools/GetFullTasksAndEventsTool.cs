@@ -17,11 +17,8 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatT
         [Description("Required: The ID of the semester to retrieve tasks and events from.")]
         public required Guid SemesterId { get; set; }
 
-        [Description("The IDs of the tasks to retrieve.")]
-        public Guid[] Tasks { get; set; }
-
-        [Description("The IDs of the events to retrieve.")]
-        public Guid[] Events { get; set; }
+        [Description("The IDs of the tasks and events to retrieve.")]
+        public required Guid[] TaskAndEventIds { get; set; }
     }
 
     internal class GetFullTasksAndEventsToolResponse
@@ -50,17 +47,26 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatT
             var semesterItemsViewGroup = await _mainScreenViewModel.LoadSemesterItemsViewGroupAsync(parameters.SemesterId);
             await semesterItemsViewGroup.LoadingTask;
 
+            if (parameters.TaskAndEventIds == null || parameters.TaskAndEventIds.Length == 0)
+            {
+                return new GetFullTasksAndEventsToolResponse
+                {
+                    Tasks = [],
+                    Events = []
+                };
+            }
+
             DateTime today = DateTime.Today;
 
             return new GetFullTasksAndEventsToolResponse
             {
-                Tasks = (parameters.Tasks == null || parameters.Tasks.Length == 0)? [] : semesterItemsViewGroup.Items
+                Tasks = semesterItemsViewGroup.Items
                     .OfType<ViewItemTaskOrEvent>()
-                    .Where(i => i.Type == TaskOrEventType.Task && parameters.Tasks.Contains(i.Identifier))
+                    .Where(i => i.Type == TaskOrEventType.Task && parameters.TaskAndEventIds.Contains(i.Identifier))
                     .Select(i => new ChatFullTaskItem(i)).ToList(),
-                Events = (parameters.Events == null || parameters.Events.Length == 0) ? [] : semesterItemsViewGroup.Items
+                Events = semesterItemsViewGroup.Items
                     .OfType<ViewItemTaskOrEvent>()
-                    .Where(i => i.Type == TaskOrEventType.Event && parameters.Events.Contains(i.Identifier))
+                    .Where(i => i.Type == TaskOrEventType.Event && parameters.TaskAndEventIds.Contains(i.Identifier))
                     .Select(i => new ChatFullEventItem(i)).ToList()
             };
         }

@@ -288,6 +288,18 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                     ItemTypeName = "grade_item",
                     DisplayName = "Delete a grade",
                     HasChildren = false
+                },
+
+                new ConvertTaskAndEventTool
+                {
+                    DisplayName = "Convert to event",
+                    DestinationType = ViewItems.TaskOrEventType.Event
+                },
+
+                new ConvertTaskAndEventTool
+                {
+                    DisplayName = "Convert to task",
+                    DestinationType = ViewItems.TaskOrEventType.Task
                 }
             ];
         }

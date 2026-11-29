@@ -28,6 +28,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatT
     [JsonSerializable(typeof(DeleteItemToolParams))]
     [JsonSerializable(typeof(DeleteItemToolResponse))]
     [JsonSerializable(typeof(Guid))]
+    [JsonSerializable(typeof(ConvertTaskAndEventParams))]
     internal partial class LocalToolJsonContext : JsonSerializerContext
     {
 
