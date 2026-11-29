@@ -1,7 +1,9 @@
-﻿using PowerPlannerAppDataLibrary.DataLayer.DataItems;
+﻿using PowerPlannerAppDataLibrary.DataLayer;
+using PowerPlannerAppDataLibrary.DataLayer.DataItems;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Text;
 using ToolsPortable;
 
@@ -76,7 +78,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                 new Property<Color>
                 {
                     Name = "color",
-                    Description = "The color of the class, in hex string format, ex \"#FF0000\" for red. Use darker colors, since white text will be displayed on top of the class color.",
+                    Description = "The color of the class, in hex string format, ex \"#FF0000\" for red. Use darker colors, since white text will be displayed on top of the class color. The recommended colors are: " + string.Join(", ", ColorItem.DefaultColors.Select(i => ColorHelper.ToString(i.Color))),
                     WhenAdding = PropertyPresence.Required,
                     WhenEditing = PropertyPresence.Optional,
                     Apply = (dataItem, value) =>
