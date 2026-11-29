@@ -167,5 +167,20 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                 throw new ArgumentException($"Value for property '{Name}' must be a non-default value when it is being specified.");
             }
         }
+
+        public override BaseAddOrEditItemProperty Clone()
+        {
+            return new BaseAddOrEditItemPropertyWithValue<T>
+            {
+                Name = this.Name,
+                Description = this.Description,
+                WhenAdding = this.WhenAdding,
+                WhenEditing = this.WhenEditing,
+                MaxLength = this.MaxLength,
+                RequireNonEmptyStringIfSet = this.RequireNonEmptyStringIfSet,
+                RequireSingleLineIfSet = this.RequireSingleLineIfSet,
+                RequireNonDefaultValueIfSet = this.RequireNonDefaultValueIfSet
+            };
+        }
     }
 }

@@ -1,5 +1,6 @@
 ﻿using PowerPlannerAppDataLibrary.DataLayer.DataItems;
 using PowerPlannerAppDataLibrary.DataLayer.DataItems.BaseItems;
+using PowerPlannerSending;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -32,10 +33,12 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
         public bool RequireNonDefaultValueIfSet { get; set; }
         public bool RequireNonEmptyStringIfSet { get; set; }
         public bool RequireSingleLineIfSet { get; set; }
+        public ItemType[] RequireExistingIdTypeIfSet { get; set; }
         public abstract Dictionary<string, System.Text.Json.Nodes.JsonNode> GetJsonSchemaTypeProperties();
         public abstract void SetValue(JsonElement value);
         public abstract bool HasSetValue { get; }
         public abstract object GetValue();
+        public abstract BaseAddOrEditItemProperty Clone();
     }
 
     internal enum PropertyPresence
@@ -47,13 +50,14 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
 
     internal class BaseAddOrEditDataItemProperty<D, T> : BaseAddOrEditItemPropertyWithValue<T>, IPropertyTiedToDataItem where D : BaseDataItem
     {
-        public Action<D, T> Apply { get; set; }
+        public required Action<D, T> Apply { get; set; }
 
         public void ApplyToDataItem(BaseDataItem dataItem)
         {
             if (Apply == null)
             {
-                throw new InvalidOperationException($"Apply action is not set for property '{Name}'.");
+                // This case is when the owning class will apply properties itself at the end.
+                return;
             }
 
             if (dataItem is D typedDataItem)

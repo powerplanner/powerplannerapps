@@ -1,4 +1,7 @@
 ﻿using Microsoft.Extensions.AI;
+using PowerPlannerAppDataLibrary.App;
+using PowerPlannerAppDataLibrary.DataLayer;
+using PowerPlannerAppDataLibrary.DataLayer.DataItems.BaseItems;
 using PowerPlannerAppDataLibrary.Extensions;
 using PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatDataTypes;
 using PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatTools;
@@ -65,6 +68,13 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
             private set => SetProperty(ref _isLoading, value, nameof(IsLoading));
         }
 
+        private LocalToolCall[] _toolsPendingApproval;
+        internal LocalToolCall[] ToolsPendingApproval
+        {
+            get => _toolsPendingApproval;
+            private set => SetProperty(ref _toolsPendingApproval, value, nameof(ToolsPendingApproval));
+        }
+
         public ChatViewModelState(MainScreenViewModel mainScreenViewModel)
         {
             InitializeDefaultMessages();
@@ -110,164 +120,171 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                 },
 
                 // Add classes
-                new AddClassesTool(_mainScreenViewModel)
+                new CreateClassTool(_mainScreenViewModel)
                 {
                     Mode = AddOrEditMode.Add,
-                    DisplayName = "Add classes"
+                    DisplayName = "Add class"
                 },
 
                 // Edit classes
-                new AddOrEditItemsTool<AddOrEditClassDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditClassDataItem>()
                 {
                     Mode = AddOrEditMode.Edit,
-                    DisplayName = "Edit classes"
+                    DisplayName = "Edit class"
                 },
 
                 // Add tasks
-                new AddOrEditItemsTool<AddOrEditTaskDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditTaskDataItem>()
                 {
                     Mode = AddOrEditMode.Add,
-                    DisplayName = "Add tasks"
+                    DisplayName = "Add task"
                 },
 
                 // Edit tasks
-                new AddOrEditItemsTool<AddOrEditTaskDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditTaskDataItem>()
                 {
                     Mode = AddOrEditMode.Edit,
-                    DisplayName = "Edit tasks"
+                    DisplayName = "Edit task"
                 },
 
                 // Add events
-                new AddOrEditItemsTool<AddOrEditEventDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditEventDataItem>()
                 {
                     Mode = AddOrEditMode.Add,
-                    DisplayName = "Add events"
+                    DisplayName = "Add event"
                 },
 
                 // Edit events
-                new AddOrEditItemsTool<AddOrEditEventDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditEventDataItem>()
                 {
                     Mode = AddOrEditMode.Edit,
-                    DisplayName = "Edit events"
+                    DisplayName = "Edit event"
                 },
 
                 // Add holidays
-                new AddOrEditItemsTool<AddOrEditHolidayDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditHolidayDataItem>()
                 {
                     Mode = AddOrEditMode.Add,
-                    DisplayName = "Add holidays"
+                    DisplayName = "Add holiday"
                 },
 
                 // Edit holidays
-                new AddOrEditItemsTool<AddOrEditHolidayDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditHolidayDataItem>()
                 {
                     Mode = AddOrEditMode.Edit,
-                    DisplayName = "Edit holidays"
+                    DisplayName = "Edit holiday"
                 },
 
                 // Add weight categories
-                new AddOrEditItemsTool<AddOrEditWeightCategoryDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditWeightCategoryDataItem>()
                 {
                     Mode = AddOrEditMode.Add,
-                    DisplayName = "Add weight categories"
+                    DisplayName = "Add weight category"
                 },
 
                 // Edit weight categories
-                new AddOrEditItemsTool<AddOrEditWeightCategoryDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditWeightCategoryDataItem>()
                 {
                     Mode = AddOrEditMode.Edit,
-                    DisplayName = "Edit weight categories"
+                    DisplayName = "Edit weight category"
                 },
 
                 // Add grades
-                new AddOrEditItemsTool<AddOrEditGradeDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditGradeDataItem>()
                 {
                     Mode = AddOrEditMode.Add,
-                    DisplayName = "Add grades"
+                    DisplayName = "Add grade"
                 },
 
                 // Edit grades
-                new EditGradesTool(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditGradeDataItem>()
                 {
                     Mode = AddOrEditMode.Edit,
-                    DisplayName = "Edit grades"
+                    DisplayName = "Edit grade"
                 },
 
                 // Add schedules
-                new AddOrEditItemsTool<AddOrEditScheduleDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditScheduleDataItem>()
                 {
                     Mode = AddOrEditMode.Add,
-                    DisplayName = "Add schedules"
+                    DisplayName = "Add schedule item"
                 },
 
                 // Edit schedules
-                new AddOrEditItemsTool<AddOrEditScheduleDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditScheduleDataItem>()
                 {
                     Mode = AddOrEditMode.Edit,
-                    DisplayName = "Edit schedules"
+                    DisplayName = "Edit schedule item"
                 },
 
                 // Add semesters
-                new AddOrEditItemsTool<AddOrEditSemesterDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditSemesterDataItem>()
                 {
                     Mode = AddOrEditMode.Add,
-                    DisplayName = "Add semesters"
+                    DisplayName = "Add semester"
                 },
 
                 // Edit semesters
-                new AddOrEditItemsTool<AddOrEditSemesterDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditSemesterDataItem>()
                 {
                     Mode = AddOrEditMode.Edit,
-                    DisplayName = "Edit semesters"
+                    DisplayName = "Edit semester"
                 },
 
                 // Add years
-                new AddOrEditItemsTool<AddOrEditYearDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditYearDataItem>()
                 {
                     Mode = AddOrEditMode.Add,
-                    DisplayName = "Add years"
+                    DisplayName = "Add year"
                 },
 
                 // Edit years
-                new AddOrEditItemsTool<AddOrEditYearDataItem>(_mainScreenViewModel)
+                new CreateOrUpdateItemTool<AddOrEditYearDataItem>()
                 {
                     Mode = AddOrEditMode.Edit,
-                    DisplayName = "Edit years"
+                    DisplayName = "Edit year"
                 },
 
                 // Delete items
-                new DeleteItemsTool(_mainScreenViewModel)
+                new DeleteItemTool()
                 {
-                    PluralItemTypeName = "classes",
-                    DisplayName = "Delete classes",
+                    ItemTypeName = "class",
+                    DisplayName = "Delete a class",
                     HasChildren = true
                 },
 
-                new DeleteItemsTool(_mainScreenViewModel)
+                new DeleteItemTool
                 {
-                    PluralItemTypeName = "tasks_and_events",
-                    DisplayName = "Delete tasks and events",
+                    ItemTypeName = "schedule_entry",
+                    DisplayName = "Delete a schedule",
                     HasChildren = false
                 },
 
-                new DeleteItemsTool(_mainScreenViewModel)
+                new DeleteItemTool()
                 {
-                    PluralItemTypeName = "holidays",
-                    DisplayName = "Delete holidays",
+                    ItemTypeName = "task_or_event",
+                    DisplayName = "Delete a task or event",
                     HasChildren = false
                 },
 
-                new DeleteItemsTool(_mainScreenViewModel)
+                new DeleteItemTool()
                 {
-                    PluralItemTypeName = "weight_categories",
-                    DisplayName = "Delete weight categories",
+                    ItemTypeName = "holiday",
+                    DisplayName = "Delete a holiday",
+                    HasChildren = false
+                },
+
+                new DeleteItemTool()
+                {
+                    ItemTypeName = "weight_category",
+                    DisplayName = "Delete weight category",
                     HasChildren = true
                 },
 
-                new DeleteGradesTool(_mainScreenViewModel)
+                new DeleteGradeTool()
                 {
-                    PluralItemTypeName = "grades",
-                    DisplayName = "Delete grades",
+                    ItemTypeName = "grade_item",
+                    DisplayName = "Delete a grade",
                     HasChildren = false
                 }
             ];
@@ -387,105 +404,224 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
         /// calls were deferred for approval.</returns>
         private async Task HandleToolCallsAsync(FunctionCallContent[] functionCalls, CancellationToken cancellationToken)
         {
+            if (functionCalls.Length == 0)
+            {
+                return;
+            }
+
+            List<LocalToolCall> localToolCalls = [];
+
+            // Collect the local tools
             foreach (var call in functionCalls)
+            {
+                var localTool = GetLocalTool(call.Name);
+                if (localTool != null)
+                {
+                    var localToolCall = localTool.CreateLocalToolCall(call.CallId, call.Arguments);
+                    localToolCalls.Add(localToolCall);
+                }
+                else
+                {
+                    AddToolCallResponse(call.CallId, "Error: Unknown tool: " + call.Name);
+                }
+            }
+
+            // Validate them first
+            List<LocalToolCall> validToolCalls = [];
+            foreach (var tool in localToolCalls)
+            {
+                var validationError = tool.ValidateArguments();
+                if (validationError != null)
+                {
+                    AddToolCallResponse(tool.CallId, validationError);
+                }
+                else
+                {
+                    validToolCalls.Add(tool);
+                }
+            }
+
+            // Populate required existing IDs and set those, we do this before approval so we can display names of items to the user.
+            await PopulateExistingItemsForToolCalls(validToolCalls);
+
+            // Approval
+            var requiresApproval = validToolCalls.Where(i => i.ToolDefinition.RequiresApproval).ToArray();
+            if (requiresApproval.Length > 0)
+            {
+                // Bulk approval
+                try
+                {
+                    // If they did NOT approve, we error out all calls and stop.
+                    if (!await RequestApprovalAsync(requiresApproval, cancellationToken))
+                    {
+                        foreach (var tool in validToolCalls)
+                        {
+                            AddToolCallResponse(tool.CallId, "Denied: User did not approve this operation. No changes were made.");
+                        }
+                        return;
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    foreach (var tool in validToolCalls)
+                    {
+                        AddToolCallCancelledResponse(tool.CallId);
+                    }
+                    return;
+                }
+            }
+
+            // Cancel if needed
+            if (cancellationToken.IsCancellationRequested)
+            {
+                foreach (var tool in validToolCalls)
+                {
+                    AddToolCallCancelledResponse(tool.CallId);
+                }
+                return;
+            }
+
+            // See if we need data changes
+            var toolCallsRequiringDataChanges = validToolCalls.OfType<ILocalToolCallRequiringDataChanges>().ToArray();
+            DataChanges changes = null;
+            if (toolCallsRequiringDataChanges.Length > 0)
+            {
+                // Get unique new IDs that are needed
+                Stack<Guid> newIds = [];
+                var newIdsNeeded = toolCallsRequiringDataChanges.Sum(i => i.NewIdsNeeded);
+                if (newIdsNeeded > 0)
+                {
+                    newIds = new(await PowerPlannerApp.Current.NewGuidsForCurrentAccountAsync(newIdsNeeded));
+                }
+
+                // Cancel if needed
+                if (cancellationToken.IsCancellationRequested)
+                {
+                    foreach (var tool in validToolCalls)
+                    {
+                        AddToolCallCancelledResponse(tool.CallId);
+                    }
+                    return;
+                }
+
+                // Create the data changes
+                changes = new DataChanges();
+
+                // And share these with the tools
+                foreach (var t in toolCallsRequiringDataChanges)
+                {
+                    t.SetDataChanges(changes, newIds);
+                }
+            }
+
+            // Actually execute the tools
+            List<Tuple<LocalToolCall, object>> toolsAwaitingSave = [];
+            foreach (var tool in validToolCalls)
             {
                 if (cancellationToken.IsCancellationRequested)
                 {
-                    AddToolCallCancelledResponse(call.CallId);
-                    break;
+                    AddToolCallCancelledResponse(tool.CallId);
                 }
-
-                var localTool = GetLocalTool(call.Name);
-                if (localTool != null && localTool.RequiresApproval)
+                else
                 {
                     try
                     {
-                        if (!await RequestApprovalAsync(call, cancellationToken))
+                        var result = await tool.ExecuteAsync();
+                        if (tool is ILocalToolCallRequiringDataChanges)
                         {
-                            AddToolCallResponse(call.CallId, "Error: User denied the operation.");
-                            break;
+                            toolsAwaitingSave.Add(new Tuple<LocalToolCall, object>(tool, result));
+                        }
+                        else
+                        {
+                            AddToolCallResponse(tool.CallId, result);
                         }
                     }
-                    catch (OperationCanceledException)
+                    catch (Exception ex)
                     {
-                        AddToolCallCancelledResponse(call.CallId);
-                        break;
+                        AddToolCallResponse(tool.CallId, "Error: " + ex.Message);
                     }
                 }
+            }
 
-                await HandleToolCallAsync(call, cancellationToken);
+            // And if we had changes, save them
+            string saveError = null;
+            try
+            {
+                if (changes != null && !changes.IsEmpty())
+                {
+                    await _mainScreenViewModel.SaveChanges(changes);
+                }
+            }
+            catch (Exception ex)
+            {
+                saveError = "Error saving changes: " + ex.Message;
+            }
+
+            // And report status of the tools awaiting save
+            foreach (var t in toolsAwaitingSave)
+            {
+                AddToolCallResponse(t.Item1.CallId, saveError ?? t.Item2);
             }
         }
 
-        private Dictionary<string, TaskCompletionSource<bool>> _pendingApprovalRequests = new Dictionary<string, TaskCompletionSource<bool>>();
-
-        private Task<bool> RequestApprovalAsync(FunctionCallContent functionCall, CancellationToken cancellationToken)
+        private async Task PopulateExistingItemsForToolCalls(IEnumerable<LocalToolCall> localTools)
         {
-            var taskCompletionSource = new TaskCompletionSource<bool>();
-            if (cancellationToken.IsCancellationRequested)
+            HashSet<Guid> existingIdsToFetch = [];
+            var toolsThatRequireItems = localTools.OfType<ILocalToolCallRequiringExistingIds>().ToArray();
+            foreach (var tool in toolsThatRequireItems)
             {
-                return Task.FromCanceled<bool>(cancellationToken);
+                foreach (var id in tool.RequiredIds)
+                {
+                    existingIdsToFetch.Add(id);
+                }
             }
 
-            _pendingApprovalRequests[functionCall.CallId] = taskCompletionSource;
-            OnPropertyChanged("PendingApprovalRequests");
-
-            var registration = cancellationToken.Register(() =>
+            if (existingIdsToFetch.Count == 0)
             {
-                _pendingApprovalRequests.Remove(functionCall.CallId);
-                taskCompletionSource.TrySetCanceled(cancellationToken);
-                OnPropertyChanged("PendingApprovalRequests");
+                return;
+            }
+
+            var accountStore = await AccountDataStore.Get(_mainScreenViewModel.CurrentLocalAccountId);
+            var existing = await accountStore.GetAllAsync(existingIdsToFetch.ToArray());
+            var existingDictionary = existing.ToDictionary(i => i.Identifier, i => i);
+
+            foreach (var tool in toolsThatRequireItems)
+            {
+                tool.SetExistingItems(existingDictionary);
+            }
+        }
+
+        private TaskCompletionSource<bool> _pendingApprovalCompletionSource = new TaskCompletionSource<bool>();
+
+        private Task<bool> RequestApprovalAsync(LocalToolCall[] localToolCalls, CancellationToken cancellationToken)
+        {
+            if (localToolCalls == null || localToolCalls.Length == 0)
+            {
+                throw new ArgumentException("localToolCalls must be a non-empty array.", nameof(localToolCalls));
+            }
+
+            _pendingApprovalCompletionSource = new TaskCompletionSource<bool>();
+
+            cancellationToken.Register(() =>
+            {
+                _pendingApprovalCompletionSource.TrySetCanceled();
+                ToolsPendingApproval = null;
             });
-            taskCompletionSource.Task.ContinueWith(_ => registration.Dispose(), TaskScheduler.Default);
 
-            return taskCompletionSource.Task;
+            ToolsPendingApproval = localToolCalls;
+
+            return _pendingApprovalCompletionSource.Task;
         }
 
-        public bool HasBeenApproved(string toolCallId)
+        public void ApproveToolCalls(bool approved)
         {
-            return !_pendingApprovalRequests.ContainsKey(toolCallId);
+            ToolsPendingApproval = null;
+            _pendingApprovalCompletionSource.SetResult(approved);
         }
 
-        public void ApproveToolCall(string toolCallId, bool approved)
+        public bool HasBeenApproved(string callId)
         {
-            if (_pendingApprovalRequests.TryGetValue(toolCallId, out var tcs))
-            {
-                tcs.SetResult(approved);
-                _pendingApprovalRequests.Remove(toolCallId);
-                OnPropertyChanged("PendingApprovalRequests");
-            }
-        }
-
-        private async Task HandleToolCallAsync(FunctionCallContent functionCall, CancellationToken cancellationToken)
-        {
-            var localTool = GetLocalTool(functionCall.Name);
-            if (cancellationToken.IsCancellationRequested)
-            {
-                AddToolCallCancelledResponse(functionCall.CallId);
-            }
-            else if (localTool != null)
-            {
-                try
-                {
-                    object result = await localTool.InvokeWithResultAsync(functionCall.Arguments);
-                    if (cancellationToken.IsCancellationRequested)
-                    {
-                        AddToolCallCancelledResponse(functionCall.CallId);
-                    }
-                    else
-                    { 
-                        AddToolCallResponse(functionCall.CallId, result);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    AddToolCallResponse(functionCall.CallId, "Error: " + ex.Message);
-                }
-            }
-            else
-            {
-                AddToolCallResponse(functionCall.CallId, "Error: Unknown tool: " + functionCall.Name);
-            }
+            return ToolsPendingApproval == null || !ToolsPendingApproval.Any(i => i.CallId == callId);
         }
 
         private void AddToolCallCancelledResponse(string callId)
@@ -636,6 +772,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
     [JsonSerializable(typeof(ChatTurnRequest))]
     [JsonSerializable(typeof(ChatTurnResponse))]
+    [JsonSerializable(typeof(Guid))] // Guid is required so we can return a guid in our CreateItem tool
     internal partial class ChatTurnJsonContext : JsonSerializerContext
     {
     }

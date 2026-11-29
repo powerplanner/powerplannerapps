@@ -13,57 +13,39 @@ using static PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.Ch
 
 namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatTools
 {
-    internal abstract class LocalTool<T, R> : LocalTool
+    internal abstract class LocalTool<T, R> : LocalStatefulTool<T, R>
     {
-        public abstract Task<R> InvokeWithResultAsync(T parameters);
+        public abstract Task<R> InvokeWithResultAsync(T args);
 
-        public override async Task<object> InvokeWithResultAsync(IDictionary<string, object> arguments)
+        public virtual string ValidateArguments(T args)
         {
-            JsonElement argsElement = ConvertToolCallArgumentsToJsonElement(arguments);
+            return null;
+        }
 
-            var typeInfo = (JsonTypeInfo<T>)LocalToolJsonContext.Default.GetTypeInfo(typeof(T));
-            var parsedParams = JsonSerializer.Deserialize(argsElement, typeInfo);
-
-            var returnValue = await InvokeWithResultAsync(parsedParams);
-            if (returnValue != null)
+        private class StatelessLocalToolCall : LocalToolCall<T, R>
+        {
+            private Func<T, Task<R>> _execute;
+            private Func<T, string> _validate;
+            public StatelessLocalToolCall(LocalTool tool, string callId, IDictionary<string, object> args, Func<T, string> validate, Func<T, Task<R>> execute) : base(tool, callId, args)
             {
-                var returnTypeInfo = (JsonTypeInfo<R>)LocalToolJsonContext.Default.GetTypeInfo(typeof(R));
-                return JsonSerializer.SerializeToElement(returnValue, returnTypeInfo);
+                _validate = validate;
+                _execute = execute;
             }
-            else
+
+            public override string Preprocess(T args)
             {
-                return default;
+                return _validate.Invoke(args);
+            }
+
+            public override Task<R> ExecuteAsync(T args)
+            {
+                return _execute.Invoke(args);
             }
         }
 
-        public override JsonElement ParametersSchema
+        public override LocalToolCall CreateLocalToolCall(string callId, IDictionary<string, object> arguments)
         {
-            get
-            {
-                var context = new LocalToolJsonContext(new JsonSerializerOptions()
-                {
-                    RespectNullableAnnotations = true,
-                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-                });
-                var options = context.Options;
-
-                return AIJsonUtilities.CreateJsonSchema(typeof(T), serializerOptions: options);
-            }
-        }
-
-        public override JsonElement? ReturnSchema
-        {
-            get
-            {
-                var context = new LocalToolJsonContext(new JsonSerializerOptions()
-                {
-                    RespectNullableAnnotations = true,
-                    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-                });
-                var options = context.Options;
-
-                return AIJsonUtilities.CreateJsonSchema(typeof(R), serializerOptions: options);
-            }
+            return new StatelessLocalToolCall(this, callId, arguments, ValidateArguments, InvokeWithResultAsync);
         }
     }
 
@@ -92,7 +74,12 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatT
         public abstract string Description { get; }
         public abstract JsonElement ParametersSchema { get; }
         public abstract JsonElement? ReturnSchema { get; }
-        public abstract Task<object> InvokeWithResultAsync(IDictionary<string, object> arguments);
+        public abstract LocalToolCall CreateLocalToolCall(string callId, IDictionary<string, object> arguments);
+
+        public override string ToString()
+        {
+            return Name;
+        }
 
         public ChatTurnTool ToChatTurnTool()
         {

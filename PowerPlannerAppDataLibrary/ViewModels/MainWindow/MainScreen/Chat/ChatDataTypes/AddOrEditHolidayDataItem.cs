@@ -10,7 +10,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
 {
     internal class AddOrEditHolidayDataItem : BaseAddOrEditDataItem<DataItemMegaItem>
     {
-        public override string DataTypeName => "holidays";
+        public override string DataTypeName => "holiday";
         protected override BaseAddOrEditItemProperty[] GetProperties()
         {
             return
@@ -22,6 +22,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                     WhenAdding = PropertyPresence.NotPresent,
                     WhenEditing = PropertyPresence.Required,
                     RequireNonDefaultValueIfSet = true,
+                    RequireExistingIdTypeIfSet = [PowerPlannerSending.ItemType.MegaItem],
                     Apply = (dataItem, value) =>
                     {
                         dataItem.Identifier = value;
@@ -35,6 +36,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                     WhenAdding = PropertyPresence.Required,
                     WhenEditing = PropertyPresence.Optional,
                     RequireNonDefaultValueIfSet = true,
+                    RequireExistingIdTypeIfSet = [PowerPlannerSending.ItemType.Semester],
                     Apply = (dataItem, value) =>
                     {
                         dataItem.UpperIdentifier = value;

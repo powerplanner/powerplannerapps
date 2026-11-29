@@ -10,7 +10,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
 {
     internal class AddOrEditYearDataItem : BaseAddOrEditDataItem<DataItemYear>
     {
-        public override string DataTypeName => "years";
+        public override string DataTypeName => "year";
         protected override BaseAddOrEditItemProperty[] GetProperties()
         {
             return
@@ -22,6 +22,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                     WhenAdding = PropertyPresence.NotPresent,
                     WhenEditing = PropertyPresence.Required,
                     RequireNonDefaultValueIfSet = true,
+                    RequireExistingIdTypeIfSet = [PowerPlannerSending.ItemType.Year],
                     Apply = (dataItem, value) =>
                     {
                         dataItem.Identifier = value;

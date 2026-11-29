@@ -21,11 +21,13 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatT
     [JsonSerializable(typeof(DisplayItemToolParams))]
     [JsonSerializable(typeof(ClassInputParams))]
     [JsonSerializable(typeof(GradesResponse))]
-    [JsonSerializable(typeof(DeleteItemsToolRequest))]
     [JsonSerializable(typeof(GetYearsAndSemestersToolResponse))]
     [JsonSerializable(typeof(GetFullTasksAndEventsToolRequest))]
     [JsonSerializable(typeof(GetFullTasksAndEventsToolResponse))]
     [JsonSerializable(typeof(SemesterParams))]
+    [JsonSerializable(typeof(DeleteItemToolParams))]
+    [JsonSerializable(typeof(DeleteItemToolResponse))]
+    [JsonSerializable(typeof(Guid))]
     internal partial class LocalToolJsonContext : JsonSerializerContext
     {
 

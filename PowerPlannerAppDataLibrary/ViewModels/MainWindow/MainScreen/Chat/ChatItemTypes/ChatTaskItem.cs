@@ -1,8 +1,10 @@
-﻿using PowerPlannerAppDataLibrary.ViewItems;
+﻿using PowerPlannerAppDataLibrary.DataLayer.DataItems;
+using PowerPlannerAppDataLibrary.ViewItems;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Text;
 using ToolsPortable;
 
@@ -36,31 +38,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
 
         public static TaskDueDateAndTime FromViewItem(ViewItemTaskOrEvent task)
         {
-            TaskDueTimeOption dueTimeOption;
-            switch (task.TimeOption)
-            {
-                case DataLayer.DataItems.DataItemMegaItem.TimeOptions.AllDay:
-                    dueTimeOption = TaskDueTimeOption.EndOfDay;
-                    break;
-                case DataLayer.DataItems.DataItemMegaItem.TimeOptions.BeforeClass:
-                    dueTimeOption = TaskDueTimeOption.BeforeClass;
-                    break;
-                case DataLayer.DataItems.DataItemMegaItem.TimeOptions.DuringClass:
-                    dueTimeOption = TaskDueTimeOption.DuringClass;
-                    break;
-                case DataLayer.DataItems.DataItemMegaItem.TimeOptions.EndOfClass:
-                    dueTimeOption = TaskDueTimeOption.EndOfClass;
-                    break;
-                case DataLayer.DataItems.DataItemMegaItem.TimeOptions.StartOfClass:
-                    dueTimeOption = TaskDueTimeOption.StartOfClass;
-                    break;
-                case DataLayer.DataItems.DataItemMegaItem.TimeOptions.Custom:
-                    dueTimeOption = TaskDueTimeOption.CustomTime;
-                    break;
-                default:
-                    dueTimeOption = TaskDueTimeOption.StartOfClass;
-                    break;
-            }
+            TaskDueTimeOption dueTimeOption = FromDbTimeOption(task.TimeOption);
 
             return new TaskDueDateAndTime
             {
@@ -68,6 +46,25 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
                 DueTimeOption = dueTimeOption,
                 CustomDueTime = dueTimeOption == TaskDueTimeOption.CustomTime ? new TimeOnly(task.Date.Hour, task.Date.Minute) : null
             };
+        }
+
+        public static TaskDueTimeOption FromDbTimeOption(DataItemMegaItem.TimeOptions dbTimeOption)
+        {
+            switch (dbTimeOption)
+            {
+                case DataItemMegaItem.TimeOptions.AllDay:
+                    return TaskDueTimeOption.EndOfDay;
+                case DataItemMegaItem.TimeOptions.BeforeClass:
+                    return TaskDueTimeOption.BeforeClass;
+                case DataItemMegaItem.TimeOptions.Custom:
+                    return TaskDueTimeOption.CustomTime;
+                case DataItemMegaItem.TimeOptions.DuringClass:
+                    return TaskDueTimeOption.DuringClass;
+                case DataItemMegaItem.TimeOptions.EndOfClass:
+                    return TaskDueTimeOption.EndOfClass;
+                default:
+                    return TaskDueTimeOption.StartOfClass;
+            }
         }
     }
 
@@ -94,13 +91,28 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
         [DisallowNull]
         public Guid ClassOrSemesterId { get; set; }
 
+        [Description("The priority of the task. If not set, the priority is Normal.")]
+        public PowerPlannerSending.Priority? Priority { get; set; }
+
+        [Description("If the task has a checklist, this is a brief overview of the checklist, such as \"3/5 items completed\". If the task does not have a checklist, this is null.")]
+        public string ChecklistOverview { get; set; }
+
         public ChatTaskItem(ViewItemTaskOrEvent task) : base(task)
         {
             Name = StringTools.TrimLengthWithEllipses(task.Name, 100);
             Details = StringTools.TrimLengthWithEllipses(task.Details, 100);
+            Priority = task.Priority.Value == PowerPlannerSending.Priority.Normal ? null : task.Priority.Value;
             DueDateAndTime = TaskDueDateAndTime.FromViewItem(task);
             PercentComplete = task.PercentComplete;
             ClassOrSemesterId = task.Class.Identifier;
+            if (task.Checklist.Length > 0)
+            {
+                ChecklistOverview = $"{task.Checklist.Count(i => i.IsComplete)}/{task.Checklist.Length} items completed";
+            }
+            else
+            {
+                ChecklistOverview = null;
+            }
         }
     }
 
@@ -114,6 +126,9 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
         [Description("Optional details for the task.")]
 
         public new string Details { get; set; }
+
+        [Description("The checklist items for the task, if it had items.")]
+        public ChecklistItem[] Checklist { get; set; }
 
         [Description("If set to a valid weight category from the task's class, this means the task is a graded item and is part of that weight. Alternatively, this can be an \"Unassigned\" grade if it's null. Unassigned grades show up in a separate list on the class grades page. Or, this can be \"Excluded from grades\" if set to \"11111111-1111-1111-1111-111111111111\", which prevents the item from showing up in the grades page completely. Default is null (unassigned).")]
         public Guid? GradeWeightCategoryId { get; set; }
@@ -135,6 +150,18 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
             GradeReceived = e.GradeReceived == PowerPlannerSending.Grade.UNGRADED ? null : e.GradeReceived;
             GradeTotal = e.GradeTotal == PowerPlannerSending.Grade.UNGRADED ? null : e.GradeTotal;
             GradeIsDropped = e.IsDropped;
+            if (e.Checklist.Length > 0)
+            {
+                Checklist = e.Checklist.Select(i => new ChecklistItem
+                {
+                    IsComplete = i.IsComplete,
+                    Text = i.Name
+                }).ToArray();
+            }
+            else
+            {
+                Checklist = null;
+            }
         }
     }
 }

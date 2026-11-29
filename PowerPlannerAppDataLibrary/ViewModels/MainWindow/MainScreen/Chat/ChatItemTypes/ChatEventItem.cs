@@ -1,8 +1,10 @@
-﻿using PowerPlannerAppDataLibrary.ViewItems;
+﻿using PowerPlannerAppDataLibrary.DataLayer.DataItems;
+using PowerPlannerAppDataLibrary.ViewItems;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
 using System.Text;
 using ToolsPortable;
 
@@ -36,19 +38,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
 
         public static EventDateAndTime FromViewItem(ViewItemTaskOrEvent task)
         {
-            EventTimeOption timeOption;
-            switch (task.TimeOption)
-            {
-                case DataLayer.DataItems.DataItemMegaItem.TimeOptions.AllDay:
-                    timeOption = EventTimeOption.AllDay;
-                    break;
-                case DataLayer.DataItems.DataItemMegaItem.TimeOptions.Custom:
-                    timeOption = EventTimeOption.CustomTime;
-                    break;
-                default: // During class
-                    timeOption = EventTimeOption.DuringClass;
-                    break;
-            }
+            EventTimeOption timeOption = FromDbTimeOption(task.TimeOption);
 
             return new EventDateAndTime
             {
@@ -57,6 +47,19 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
                 CustomStartTime = timeOption == EventTimeOption.CustomTime ? new TimeOnly(task.Date.Hour, task.Date.Minute) : null,
                 CustomEndTime = timeOption == EventTimeOption.CustomTime ? new TimeOnly(task.Date.Hour, task.Date.Minute) : null
             };
+        }
+
+        public static EventTimeOption FromDbTimeOption(DataItemMegaItem.TimeOptions dbTimeOption)
+        {
+            switch (dbTimeOption)
+            {
+                case DataItemMegaItem.TimeOptions.Custom:
+                    return EventTimeOption.CustomTime;
+                case DataItemMegaItem.TimeOptions.AllDay:
+                    return EventTimeOption.AllDay;
+                default:
+                    return EventTimeOption.DuringClass;
+            }
         }
     }
 
@@ -80,13 +83,41 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
         [DisallowNull]
         public Guid ClassOrSemesterId { get; set; }
 
+        [Description("The priority of the event. If not set, the priority is Normal.")]
+        public PowerPlannerSending.Priority? Priority { get; set; }
+
+        [Description("If the event has a checklist, this is a brief overview of the checklist, such as \"3/5 items completed\". If the event does not have a checklist, this is null.")]
+        public string ChecklistOverview { get; set; }
+
         public ChatEventItem(ViewItemTaskOrEvent e) : base(e)
         {
             Name = StringTools.TrimLengthWithEllipses(e.Name, 100);
             Details = StringTools.TrimLengthWithEllipses(e.Details, 100);
+            Priority = e.Priority.Value == PowerPlannerSending.Priority.Normal ? null : e.Priority.Value;
             DateAndTime = EventDateAndTime.FromViewItem(e);
             ClassOrSemesterId = e.Class.Identifier;
+            if (e.Checklist.Length > 0)
+            {
+                ChecklistOverview = $"{e.Checklist.Count(i => i.IsComplete)}/{e.Checklist.Length} items completed";
+            }
+            else
+            {
+                ChecklistOverview = null;
+            }
         }
+    }
+
+    internal class ChecklistItem
+    {
+        [Description("Whether the checklist item is complete.")]
+        [NotNull]
+        [DisallowNull]
+        public required bool IsComplete { get; set; }
+
+        [Description("The text of the checklist item.")]
+        [NotNull]
+        [DisallowNull]
+        public required string Text { get; set; }
     }
 
     internal class ChatFullEventItem : ChatEventItem
@@ -97,8 +128,10 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
         public new string Name { get; set; }
 
         [Description("Optional details for the event.")]
-
         public new string Details { get; set; }
+
+        [Description("The checklist items for the event, if it had items.")]
+        public ChecklistItem[] Checklist { get; set; }
 
         [Description("If set to a valid weight category from the event's class, this means the event is a graded item and is part of that weight. Alternatively, this can be an \"Unassigned\" grade if it's null. Unassigned grades show up in a separate list on the class grades page. Or, this can be \"Excluded from grades\" if set to \"11111111-1111-1111-1111-111111111111\", which prevents the item from showing up in the grades page completely. Default is null (unassigned).")]
         public Guid? GradeWeightCategoryId { get; set; }
@@ -120,6 +153,18 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatI
             GradeReceived = e.GradeReceived == PowerPlannerSending.Grade.UNGRADED ? null : e.GradeReceived;
             GradeTotal = e.GradeTotal == PowerPlannerSending.Grade.UNGRADED ? null : e.GradeTotal;
             GradeIsDropped = e.IsDropped;
+            if (e.Checklist.Length > 0)
+            {
+                Checklist = e.Checklist.Select(i => new ChecklistItem
+                {
+                    IsComplete = i.IsComplete,
+                    Text = i.Name
+                }).ToArray();
+            }
+            else
+            {
+                Checklist = null;
+            }
         }
     }
 }

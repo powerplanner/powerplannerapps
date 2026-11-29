@@ -54,7 +54,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                 Margin = new Thickness(0, 0, 0, MESSAGE_SPACING)
             });
 
-            bool needsToolCallApproval = false;
+            bool needsToolCallApproval = _state.ToolsPendingApproval != null && _state.ToolsPendingApproval.Length > 0;
 
             foreach (var m in _state.Messages)
             {
@@ -65,15 +65,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                         var localTool = _state.GetLocalTool(toolCall.Name);
                         if (localTool != null)
                         {
-                            if (localTool.RequiresApproval && !_state.HasBeenApproved(toolCall.CallId))
-                            {
-                                var renderedApproval = RenderApproval(toolCall, localTool);
-                                renderedApproval.Margin = new Thickness(MESSAGE_INDENT, 0, 0, MESSAGE_SPACING);
-                                renderedMessages.Children.Add(renderedApproval);
-
-                                needsToolCallApproval = true;
-                            }
-                            else
+                            if (!localTool.RequiresApproval || _state.HasBeenApproved(toolCall.CallId))
                             {
                                 renderedMessages.Children.Add(new TextBlock
                                 {
@@ -109,6 +101,13 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                         Margin = new Thickness(MESSAGE_INDENT, 0, 0, MESSAGE_SPACING)
                     });
                 }
+            }
+
+            if (needsToolCallApproval)
+            {
+                var renderedApproval = RenderApproval();
+                renderedApproval.Margin = new Thickness(MESSAGE_INDENT, 0, 0, MESSAGE_SPACING);
+                renderedMessages.Children.Add(renderedApproval);
             }
 
             if (_state.IsLoading && !needsToolCallApproval)
@@ -220,43 +219,39 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
             };
         }
 
-        [JsonSourceGenerationOptions(
-            WriteIndented = true)]
-        [JsonSerializable(typeof(JsonElement))]
-        internal partial class JsonArgumentsContext : JsonSerializerContext
+        private View RenderApproval()
         {
+            var toolCalls = _state.ToolsPendingApproval;
+            if (toolCalls == null || toolCalls.Length == 0)
+            {
+                return null;
+            }
+
+            if (toolCalls.Length == 1)
+            {
+                return RenderSingleApproval(toolCalls[0]);
+            }
+
+            bool isDestructive = toolCalls.Any(tc => tc.ToolDefinition.IsDeleteItems);
+
+            // If they're all the same tool call, we can show the name of the tool in the approval message.
+            bool allSameTool = toolCalls.All(tc => tc.ToolDefinition.Name == toolCalls[0].ToolDefinition.Name);
+
+            return RenderApprovalMessage(
+                allSameTool ? $"{toolCalls[0].ToolDefinition.DisplayName ?? toolCalls[0].ToolDefinition.Name} ({toolCalls.Length} calls)" : $"{toolCalls.Length} tool calls",
+                allSameTool ? string.Join("\n", toolCalls.Select(tc => tc.GetDisplayDetails())) : string.Join("\n", toolCalls.Select(tc => tc.GetDisplayName() + " " + tc.GetDisplayDetails())),
+                isDestructive,
+                useDeleteButton: isDestructive && allSameTool,
+                tallHeight: true);
         }
 
-        private string PrettifyArguments(JsonElement arguments)
+        private View RenderSingleApproval(LocalToolCall toolCall)
         {
-            try
-            {
-                var options = new JsonSerializerOptions
-                {
-                    WriteIndented = true,
-                    TypeInfoResolver = JsonArgumentsContext.Default
-                };
-                string formattedJson = JsonSerializer.Serialize(arguments, jsonTypeInfo: JsonArgumentsContext.Default.JsonElement);
-                return formattedJson;
-            }
-            catch
-            {
-                return arguments.ToString();
-            }
+            return RenderApprovalMessage(toolCall.GetDisplayName(), toolCall.GetDisplayDetails(), toolCall.ToolDefinition.IsDeleteItems, useDeleteButton: toolCall.ToolDefinition.IsDeleteItems);
         }
 
-        private View RenderApproval(FunctionCallContent toolCall, LocalTool localTool)
+        private View RenderApprovalMessage(string topApprovalText, string detailsText, bool isDestructive, bool useDeleteButton, bool tallHeight = false)
         {
-            string toolArguments;
-            try
-            {
-                toolArguments = PrettifyArguments(LocalTool.ConvertToolCallArgumentsToJsonElement(toolCall.Arguments));
-            }
-            catch
-            {
-                toolArguments = "Failed to display arguments";
-            }
-
             return new Border
             {
                 BackgroundColor = Theme.Current.BackgroundAlt1Color,
@@ -268,12 +263,12 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                     {
                         new TextBlock
                         {
-                            Text = $"Approval needed: {localTool.DisplayName ?? localTool.Name}",
+                            Text = $"Approval needed: {topApprovalText}",
                             Margin = new Thickness(0, 0, 0, 6),
                         },
                         new ScrollView
                         {
-                            Height = 75,
+                            Height = tallHeight ? 90 : 60,
                             Content = new Border
                             {
                                 BackgroundColor = Theme.Current.BackgroundAlt2Color,
@@ -281,7 +276,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                                 Padding = new Thickness(6),
                                 Content = new TextBlock
                                 {
-                                    Text = toolArguments,
+                                    Text = detailsText,
                                     IsTextSelectionEnabled = true,
                                     TextColor = Theme.Current.SubtleForegroundColor,
                                     FontSize = Theme.Current.CaptionFontSize
@@ -294,23 +289,23 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                             Orientation = Orientation.Horizontal,
                             Children =
                             {
-                                localTool.IsDeleteItems ? new DestructiveButton
+                                isDestructive ? new DestructiveButton
                                 {
-                                    Text = "Delete items",
+                                    Text = useDeleteButton ? "Delete items" : "Approve",
                                     Margin = new Thickness(0, 0, 3, 0),
-                                    Click = () => _state.ApproveToolCall(toolCall.CallId, true)
+                                    Click = () => _state.ApproveToolCalls(true)
                                 } : new AccentButton
                                 {
                                     Text = "Approve",
                                     Margin = new Thickness(0, 0, 3, 0),
-                                    Click = () => _state.ApproveToolCall(toolCall.CallId, true)
+                                    Click = () => _state.ApproveToolCalls(true)
                                 },
 
                                 new Button
                                 {
                                     Text = "Deny",
                                     Margin = new Thickness(3, 0, 0, 0),
-                                    Click = () => _state.ApproveToolCall(toolCall.CallId, false)
+                                    Click = () => _state.ApproveToolCalls(false)
                                 }
                             }
                         }

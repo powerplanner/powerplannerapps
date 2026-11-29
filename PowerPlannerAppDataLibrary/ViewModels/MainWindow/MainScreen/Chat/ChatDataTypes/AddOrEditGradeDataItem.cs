@@ -17,16 +17,15 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
     // When an item is a MegaItem, "deleting" the grade doesn't actually delete the grade, it just removes the WeightIdentifier from the grade. But for the agent, it would just call "Delete grade" and we'll figure that out on the backend.
     internal class AddOrEditGradeDataItem : BaseAddOrEditItem
     {
-        public BaseViewItemMegaItem ExistingItem { get; set; }
-
-        public bool IsEditingExistingTaskOrEvent => ExistingItem is ViewItemTaskOrEvent;
+        public BaseDataItem ExistingItem { get; private set; }
+        public bool IsEditingExistingTaskOrEvent => ExistingItem is DataItemMegaItem;
 
         private class Property<T> : BaseAddOrEditDataItemProperty<BaseDataItemHomeworkExamGrade, T>
         {
-
+            
         }
 
-        public override string DataTypeName => "grades";
+        public override string DataTypeName => "grade_item";
         protected override BaseAddOrEditItemProperty[] GetProperties()
         {
             return
@@ -38,6 +37,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                     WhenAdding = PropertyPresence.NotPresent,
                     WhenEditing = PropertyPresence.Required,
                     RequireNonDefaultValueIfSet = true,
+                    RequireExistingIdTypeIfSet = [PowerPlannerSending.ItemType.MegaItem, PowerPlannerSending.ItemType.Grade], // Can be a grade or a megaitem
                     Apply = (dataItem, value) =>
                     {
                         dataItem.Identifier = value;
@@ -66,6 +66,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                     WhenAdding = PropertyPresence.Required,
                     WhenEditing = PropertyPresence.Optional,
                     RequireNonDefaultValueIfSet = true,
+                    RequireExistingIdTypeIfSet = [PowerPlannerSending.ItemType.WeightCategory],
                     Apply = (dataItem, value) =>
                     {
                         if (dataItem is DataItemMegaItem megaItem)
@@ -87,10 +88,10 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                     WhenEditing = PropertyPresence.Optional,
                     Apply = (dataItem, value) =>
                     {
-                        if (ExistingItem is ViewItemTaskOrEvent originalTaskOrEvent)
+                        if (ExistingItem is DataItemMegaItem originalTaskOrEvent)
                         {
                             // Preserve the time offset of the date
-                            dataItem.Date = DateTime.SpecifyKind(value.ToDateTime(TimeOnly.FromTimeSpan(originalTaskOrEvent.DateInSchoolTime.TimeOfDay)), DateTimeKind.Utc);
+                            dataItem.Date = DateTime.SpecifyKind(value.ToDateTime(TimeOnly.FromTimeSpan(originalTaskOrEvent.Date.TimeOfDay)), DateTimeKind.Utc);
                         }
                         else
                         {
@@ -133,6 +134,28 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                     {
                         dataItem.IsDropped = value;
                     }
+                },
+                
+                new Property<string>
+                {
+                    Name = "details",
+                    Description = $"Additional details about the grade.",
+                    WhenAdding = PropertyPresence.Optional,
+                    WhenEditing = PropertyPresence.Optional,
+                    MaxLength = 4000,
+                    Apply = (dataItem, value) =>
+                    {
+                        // Retain the priority and checklist for tasks/events
+                        if (ExistingItem is DataItemMegaItem existing)
+                        {
+                            ViewItemChecklistItem.ExtractChecklistFromDetails(existing.Details, out string details, out ViewItemChecklistItem[] checklist, out PowerPlannerSending.Priority priority);
+                            dataItem.Details = ViewItemChecklistItem.ProduceDetailsWithChecklist(value, checklist, priority);
+                        }
+                        else
+                        {
+                            dataItem.Details = value;
+                        }
+                    }
                 }
             ];
         }
@@ -146,6 +169,9 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
             }
             else
             {
+                // Populate the existing item
+                ExistingItem = ExistingItems[GetIdValue()];
+
                 if (IsEditingExistingTaskOrEvent)
                 {
                     dataItem = new DataItemMegaItem();

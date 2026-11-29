@@ -11,7 +11,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
 {
     internal class AddOrEditSemesterDataItem : BaseAddOrEditDataItem<DataItemSemester>
     {
-        public override string DataTypeName => "semesters";
+        public override string DataTypeName => "semester";
         protected override BaseAddOrEditItemProperty[] GetProperties()
         {
             return
@@ -23,6 +23,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                     WhenAdding = PropertyPresence.NotPresent,
                     WhenEditing = PropertyPresence.Required,
                     RequireNonDefaultValueIfSet = true,
+                    RequireExistingIdTypeIfSet = [PowerPlannerSending.ItemType.Semester],
                     Apply = (dataItem, value) =>
                     {
                         dataItem.Identifier = value;
@@ -35,6 +36,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
                     Description = "The ID of the year that the semester is part of.",
                     WhenAdding = PropertyPresence.Required,
                     WhenEditing = PropertyPresence.Optional,
+                    RequireExistingIdTypeIfSet = [PowerPlannerSending.ItemType.Year],
                     RequireNonDefaultValueIfSet = true,
                     Apply = (dataItem, value) =>
                     {

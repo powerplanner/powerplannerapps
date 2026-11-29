@@ -65,5 +65,10 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
 
             return answer;
         }
+
+        public override BaseAddOrEditItemProperty Clone()
+        {
+            throw new NotImplementedException("Power Planner code error: Clone not implemented");
+        }
     }
 }

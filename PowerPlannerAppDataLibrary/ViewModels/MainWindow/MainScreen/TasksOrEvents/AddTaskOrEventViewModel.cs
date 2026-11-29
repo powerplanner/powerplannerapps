@@ -1867,45 +1867,54 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.TasksOrEve
             switch (Type)
             {
                 case TaskOrEventType.Task:
+                    DataItemMegaItem.TimeOptions taskTimeOption;
+
                     if (SelectedTimeOption == TimeOption_BeforeClass)
                     {
-                        dataItem.Date = dataItem.Date.AddSeconds(1);
+                        taskTimeOption = DataItemMegaItem.TimeOptions.BeforeClass;
                     }
                     else if (SelectedTimeOption == TimeOption_DuringClass)
                     {
-                        dataItem.Date = dataItem.Date.AddSeconds(2);
+                        taskTimeOption = DataItemMegaItem.TimeOptions.DuringClass;
                     }
                     else if (SelectedTimeOption == TimeOption_EndOfClass)
                     {
-                        dataItem.Date = dataItem.Date.AddSeconds(3);
+                        taskTimeOption = DataItemMegaItem.TimeOptions.EndOfClass;
                     }
                     else if (SelectedTimeOption == TimeOption_Custom)
                     {
-                        dataItem.Date = dataItem.Date.Add(StartTime).AddSeconds(4);
+                        taskTimeOption = DataItemMegaItem.TimeOptions.Custom;
                     }
                     else if (SelectedTimeOption == TimeOption_AllDay)
                     {
-                        dataItem.Date = dataItem.Date.AddDays(1).AddSeconds(-1);
+                        taskTimeOption = DataItemMegaItem.TimeOptions.AllDay;
                     }
                     else /* Start of class */
                     {
+                        taskTimeOption = DataItemMegaItem.TimeOptions.StartOfClass;
                     }
+                    dataItem.Date = DataItemMegaItem.ToDbDateTimeForTask(DateOnly.FromDateTime(dataItem.Date), taskTimeOption, TimeOnly.FromTimeSpan(StartTime));
                     break;
 
                 case TaskOrEventType.Event:
+                    DataItemMegaItem.TimeOptions eventTimeOption;
+
                     if (SelectedTimeOption == TimeOption_Custom)
                     {
-                        dataItem.Date = dataItem.Date.Add(StartTime);
-                        dataItem.EndTime = dataItem.Date.Date.Add(EndTime);
+                        eventTimeOption = DataItemMegaItem.TimeOptions.Custom;
                     }
                     else if (SelectedTimeOption == TimeOption_AllDay)
                     {
-                        dataItem.EndTime = dataItem.Date.AddDays(1).AddSeconds(-1);
+                        eventTimeOption = DataItemMegaItem.TimeOptions.AllDay;
                     }
                     else /* during class */
                     {
-                        dataItem.EndTime = PowerPlannerSending.DateValues.UNASSIGNED;
+                        eventTimeOption = DataItemMegaItem.TimeOptions.DuringClass;
                     }
+
+                    DataItemMegaItem.ToDbDateTimeForEvent(DateOnly.FromDateTime(dataItem.Date), eventTimeOption, TimeOnly.FromTimeSpan(StartTime), TimeOnly.FromTimeSpan(EndTime), out DateTime dbDate, out DateTime dbEndTime);
+                    dataItem.Date = dbDate;
+                    dataItem.EndTime = dbEndTime;
                     break;
             }
 

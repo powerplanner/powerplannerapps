@@ -49,6 +49,10 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
     internal abstract class BaseAddOrEditItem
     {
         /// <summary>
+        /// This will be initialized by the CreateOrUpdateItem tool before <see cref="CreateDataItem(AddOrEditMode)"/> is called, and will have all the items from the referenced properties.
+        /// </summary>
+        public Dictionary<Guid, BaseDataItem> ExistingItems { get; set; }
+        /// <summary>
         /// Should be a lowercase name like "classes"
         /// </summary>
         public abstract string DataTypeName { get; }
@@ -56,6 +60,27 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
         public virtual BaseAddOrEditItemProperty[] Properties { get; private set; }
 
         protected abstract BaseAddOrEditItemProperty[] GetProperties();
+
+        public Guid GetIdValue()
+        {
+            var idProp = Properties.FirstOrDefault(i => i.Name == "id");
+            if (idProp == null)
+            {
+                throw new InvalidOperationException("id property not found.");
+            }
+
+            if (!idProp.HasSetValue)
+            {
+                throw new InvalidOperationException("id property wasn't set.");
+            }
+
+            if (idProp.GetValue() is Guid id)
+            {
+                return id;
+            }
+
+            throw new InvalidOperationException("id property value wasn't a GUID.");
+        }
 
         public BaseAddOrEditItem()
         {
@@ -136,6 +161,11 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
             }
         }
 
+        public object GetValue(string name)
+        {
+            return Properties.First(i => i.Name.Equals(name, StringComparison.OrdinalIgnoreCase)).GetValue();
+        }
+
         public void SetPropertiesAndValidateHasRequiredProperties(JsonElement value, AddOrEditMode mode)
         {
             if (value.ValueKind != JsonValueKind.Object)
@@ -146,6 +176,21 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
             foreach (JsonProperty p in value.EnumerateObject())
             {
                 this.SetProperty(p.Name, p.Value);
+            }
+
+            this.ValidateHasRequiredProperties(mode);
+        }
+
+        public void SetPropertiesAndValidateHasRequiredProperties(IDictionary<string, object> args, AddOrEditMode mode)
+        {
+            foreach (var p in args)
+            {
+                if (p.Value is not JsonElement)
+                {
+                    throw new InvalidOperationException($"Application Error: Expected {p.Key} to be a JSON value.");
+                }
+
+                this.SetProperty(p.Key, (JsonElement)p.Value);
             }
 
             this.ValidateHasRequiredProperties(mode);
