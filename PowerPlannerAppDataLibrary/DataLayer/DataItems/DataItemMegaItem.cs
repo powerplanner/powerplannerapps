@@ -120,12 +120,13 @@ namespace PowerPlannerAppDataLibrary.DataLayer.DataItems
             {
                 // For custom time, we simply set both properties as they are
                 dbEndTime = dbDate.Add(endTime.Value.ToTimeSpan());
+                dbDate = dbDate.Add(startTime.Value.ToTimeSpan());
                 return;
             }
 
             if (timeOption == TimeOptions.AllDay)
             {
-                // For all day, we also just set the end date
+                // For all day, just set the end date
                 dbEndTime = dbDate.AddDays(1).AddSeconds(-1);
                 return;
             }

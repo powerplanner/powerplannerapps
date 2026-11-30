@@ -1827,7 +1827,6 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.TasksOrEve
 
             dataItem.Identifier = identifier;
             dataItem.Name = Name.Text.Trim();
-            dataItem.Date = DateTime.SpecifyKind(date, DateTimeKind.Utc).Date;
 
             dataItem.Details = ViewItemChecklistItem.ProduceDetailsWithChecklist(Details.Trim(), _checklist, _priority.Value.Value);
 
@@ -1893,7 +1892,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.TasksOrEve
                     {
                         taskTimeOption = DataItemMegaItem.TimeOptions.StartOfClass;
                     }
-                    dataItem.Date = DataItemMegaItem.ToDbDateTimeForTask(DateOnly.FromDateTime(dataItem.Date), taskTimeOption, TimeOnly.FromTimeSpan(StartTime));
+                    dataItem.Date = DataItemMegaItem.ToDbDateTimeForTask(DateOnly.FromDateTime(date), taskTimeOption, TimeOnly.FromTimeSpan(StartTime));
                     break;
 
                 case TaskOrEventType.Event:
@@ -1912,7 +1911,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.TasksOrEve
                         eventTimeOption = DataItemMegaItem.TimeOptions.DuringClass;
                     }
 
-                    DataItemMegaItem.ToDbDateTimeForEvent(DateOnly.FromDateTime(dataItem.Date), eventTimeOption, TimeOnly.FromTimeSpan(StartTime), TimeOnly.FromTimeSpan(EndTime), out DateTime dbDate, out DateTime dbEndTime);
+                    DataItemMegaItem.ToDbDateTimeForEvent(DateOnly.FromDateTime(date), eventTimeOption, TimeOnly.FromTimeSpan(StartTime), TimeOnly.FromTimeSpan(EndTime), out DateTime dbDate, out DateTime dbEndTime);
                     dataItem.Date = dbDate;
                     dataItem.EndTime = dbEndTime;
                     break;

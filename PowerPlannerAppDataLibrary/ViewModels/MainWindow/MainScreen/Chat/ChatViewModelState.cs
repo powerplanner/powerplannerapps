@@ -555,6 +555,12 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                     catch (Exception ex)
                     {
                         AddToolCallResponse(tool.CallId, "Error: " + ex.Message);
+                        TelemetryExtension.Current?.TrackException(ex, properties: new Dictionary<string, string>
+                        {
+                            ["ToolCall"] = tool.CallId,
+                            ["ChatSession"] = _chatSessionId.ToString(),
+                            ["ErrorContext"] = "Error executing tool call"
+                        });
                     }
                 }
             }
@@ -571,6 +577,11 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
             catch (Exception ex)
             {
                 saveError = "Error saving changes: " + ex.Message;
+                TelemetryExtension.Current?.TrackException(ex, properties: new Dictionary<string, string>
+                {
+                    ["ChatSession"] = _chatSessionId.ToString(),
+                    ["ErrorContext"] = "Error saving changes after tool calls"
+                });
             }
 
             // And report status of the tools awaiting save

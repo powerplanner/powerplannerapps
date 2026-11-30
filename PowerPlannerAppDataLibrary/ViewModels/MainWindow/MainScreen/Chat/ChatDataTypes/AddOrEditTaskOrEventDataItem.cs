@@ -405,7 +405,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
 
                 if (_eventTimeOptionProperty.HasSetValue)
                 {
-                    timeOption = (EventTimeOption)_taskDueTimeOptionProperty.GetValue();
+                    timeOption = (EventTimeOption)_eventTimeOptionProperty.GetValue();
                 }
 
                 if (_timeProperty.HasSetValue)
@@ -415,7 +415,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatD
 
                 if (_endTimeProperty.HasSetValue)
                 {
-                    endTime = (TimeOnly)_timeProperty.GetValue();
+                    endTime = (TimeOnly)_endTimeProperty.GetValue();
                 }
 
                 DataItemMegaItem.ToDbDateTimeForEvent(date, ToDbTimeOption(timeOption), time, endTime, out DateTime dbDate, out DateTime dbEndTime);
