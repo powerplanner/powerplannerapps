@@ -1206,7 +1206,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.TasksOrEve
                 if (Type == TaskOrEventType.Event)
                 {
                     var desiredEndTime = StartTime + diff;
-                    if (desiredEndTime.TotalHours > 24)
+                    if (desiredEndTime.TotalHours >= 24)
                         desiredEndTime = new TimeSpan(23, 59, 0);
 
                     _endTime = desiredEndTime;
@@ -1232,7 +1232,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.TasksOrEve
                 if (EndTime < StartTime)
                 {
                     _startTime = EndTime + diff;
-                    if (_startTime.TotalHours < 0)
+                    if (_startTime.TotalHours < 0 || _startTime.TotalHours >= 24)
                         _startTime = TimeSpan.FromHours(0);
                     OnPropertyChanged(nameof(StartTime));
                 }
