@@ -886,6 +886,10 @@ namespace PowerPlannerAppDataLibrary.DataLayer
                 // Only touch NULL rows so we don't clobber valid PassFail values on newer databases.
                 _db.Execute("update DataItemClass set GpaType = @GpaType where GpaType is NULL", new { GpaType = (int)GpaType.Standard });
             }
+            if (version < 9)
+            {
+                await UpgradeToVersion9Async();
+            }
             if (version < DataInfo.LATEST_VERSION)
             {
                 _db.Execute("INSERT OR REPLACE INTO DataInfo (Key, Version) VALUES (@Key, @Version)", new { dataInfo.Key, Version = DataInfo.LATEST_VERSION });
@@ -895,6 +899,112 @@ namespace PowerPlannerAppDataLibrary.DataLayer
             if (needsAppointmentReset)
             {
                 AppointmentsExtension.Current?.ResetAll(Account, this);
+            }
+        }
+
+        private async System.Threading.Tasks.Task UpgradeToVersion9Async()
+        {
+            // Handle case where two items of different types have same identifier. I started to prevent this in newer versions of the app, but older versions still can have their data in this state.
+            try
+            {
+                string query = "WITH all_identifiers AS (\n";
+                query += string.Join("\nUNION ALL\n", Tables.Select(i => $"SELECT Identifier, '{i}' AS TableName FROM {i}"));
+                query += "\n),\n";
+                query += """
+                    cross_table_ids AS (
+                        SELECT Identifier
+                        FROM all_identifiers
+                        WHERE Identifier IS NOT NULL
+                        GROUP BY Identifier
+                        HAVING COUNT(DISTINCT TableName) > 1
+                    )
+                    SELECT
+                        a.Identifier,
+                        a.TableName
+                    FROM all_identifiers a
+                    JOIN cross_table_ids c
+                      ON a.Identifier = c.Identifier
+                    ORDER BY a.Identifier, a.TableName;
+                    """;
+
+                List<BaseDataItem> duplicates = new List<BaseDataItem>();
+
+                using (var cmd = _db.CreateCommand())
+                {
+                    cmd.CommandText = query;
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            var identifier = ReadGuid(reader.GetString(0));
+                            var tableName = reader.GetString(1);
+
+                            switch (tableName)
+                            {
+                                case TABLE_MEGAITEM:
+                                    duplicates.Add(FindMegaItems([identifier]).FirstOrDefault());
+                                    break;
+                                case TABLE_GRADE:
+                                    duplicates.Add(FindGrades([identifier]).FirstOrDefault());
+                                    break;
+                                case TABLE_CLASS:
+                                    duplicates.Add(GetClass(identifier));
+                                    break;
+                                case TABLE_SCHEDULE:
+                                    duplicates.Add(FindSchedules([identifier]).FirstOrDefault());
+                                    break;
+                                case TABLE_SEMESTER:
+                                    duplicates.Add(GetSemester(identifier));
+                                    break;
+                                case TABLE_YEAR:
+                                    duplicates.Add(FindYears([identifier]).FirstOrDefault());
+                                    break;
+                                case TABLE_WEIGHTCATEGORY:
+                                    duplicates.Add(FindWeightCategories([identifier]).FirstOrDefault());
+                                    break;
+                            }
+                        }
+                    }
+                }
+
+                duplicates.RemoveWhere(i => i == null);
+
+                if (duplicates.Count > 0)
+                {
+                    TelemetryExtension.Current?.TrackEvent("UpgradeToVersion9_DuplicatesFound", new Dictionary<string, string>()
+                    {
+                        { "Count", duplicates.Count.ToString() }
+                    });
+
+                    var newIds = new Stack<Guid>(GenerateUniqueGuids(duplicates.Count));
+                    foreach (var item in duplicates)
+                    {
+                        var oldId = item.Identifier;
+                        var changedItems = await ChangedItems.Load(this);
+
+                        // Remap the identifier (automatically handles children/etc and flags as edited/new)
+                        RemapIdentifier(item, newIds.Pop(), changedItems);
+
+                        // Delete the old identifier from the server, since it's probably corrupt
+                        changedItems.AddDeletedItem(oldId);
+
+                        // Save those changes... we do that after each so if we did have a crash, at least the previous ones should get synced correctly
+                        await changedItems.Save();
+                    }
+
+                    TelemetryExtension.Current?.TrackEvent("UpgradeToVersion9_DuplicatesFixed", new Dictionary<string, string>()
+                    {
+                        { "Count", duplicates.Count.ToString() }
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                TelemetryExtension.Current?.TrackEvent("UpgradeToVersion9_Exception", new Dictionary<string, string>()
+                {
+                    { "Error", ex.Message }
+                });
+                TelemetryExtension.Current?.TrackException(ex);
             }
         }
 
@@ -1052,7 +1162,7 @@ namespace PowerPlannerAppDataLibrary.DataLayer
 
         public class DataInfo
         {
-            public const int LATEST_VERSION = 8;
+            public const int LATEST_VERSION = 9;
 
             public short Key { get; set; } = 1;
 
@@ -1916,8 +2026,7 @@ namespace PowerPlannerAppDataLibrary.DataLayer
 
         public DataItemSemester GetSemester(Guid identifier)
         {
-            Guid semesterIdentifier = identifier;
-            return LoadSemesters().FirstOrDefault(i => i.Identifier == semesterIdentifier);
+            return FindSemesters([identifier]).FirstOrDefault();
         }
 
         public bool SemesterExists(Guid identifier)
@@ -1928,8 +2037,7 @@ namespace PowerPlannerAppDataLibrary.DataLayer
 
         public DataItemClass GetClass(Guid identifier)
         {
-            Guid classIdentifier = identifier;
-            return LoadClasses().FirstOrDefault(i => i.Identifier == classIdentifier);
+            return FindClasses([identifier]).FirstOrDefault();
         }
 
         public DataItemClass[] GetClassesUnderSemester(Guid identifier)
