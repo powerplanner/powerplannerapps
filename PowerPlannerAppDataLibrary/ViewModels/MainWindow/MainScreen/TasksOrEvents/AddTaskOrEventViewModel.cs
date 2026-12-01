@@ -811,8 +811,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.TasksOrEve
                     break;
 
                 case DataItemMegaItem.TimeOptions.Custom:
-                    model._startTime = new TimeSpan(cloneParams.Item.DateInSchoolTime.Hour, cloneParams.Item.DateInSchoolTime.Minute, 0);
-                    model._endTime = cloneParams.Item.EndTimeInSchoolTime.TimeOfDay;
+                    model.SetCustomTimesSafely(cloneParams.Item);
                     model.SelectedTimeOption = model.TimeOption_Custom;
                     break;
 
@@ -910,8 +909,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.TasksOrEve
                     break;
 
                 case DataItemMegaItem.TimeOptions.Custom:
-                    model._startTime = new TimeSpan(editParams.Item.DateInSchoolTime.Hour, editParams.Item.DateInSchoolTime.Minute, 0);
-                    model._endTime = editParams.Item.EndTimeInSchoolTime.TimeOfDay;
+                    model.SetCustomTimesSafely(editParams.Item);
                     model.SelectedTimeOption = model.TimeOption_Custom;
                     break;
 
@@ -1213,6 +1211,29 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.TasksOrEve
                     OnPropertyChanged(nameof(EndTime));
                 }
             }
+        }
+
+        private void SetCustomTimesSafely(ViewItemTaskOrEvent item)
+        {
+            var start = new TimeSpan(item.DateInSchoolTime.Hour, item.DateInSchoolTime.Minute, 0);
+            var end = new TimeSpan(item.EndTimeInSchoolTime.Hour, item.EndTimeInSchoolTime.Minute, 0);
+
+            // Handle bad data
+            if (end <= start)
+            {
+                end = start + TimeSpan.FromHours(1);
+                if (end.TotalHours >= 24)
+                {
+                    end = new TimeSpan(23, 59, 0);
+                    if (start >= end)
+                    {
+                        start = new TimeSpan(23, 0, 0);
+                    }
+                }
+            }
+
+            _startTime = start;
+            _endTime = end;
         }
 
         private TimeSpan _endTime = new TimeSpan(9, 50, 0);

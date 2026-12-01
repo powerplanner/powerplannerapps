@@ -117,14 +117,23 @@ namespace PowerPlannerAndroid.Views.Controls
 
         protected override void OnAttachedToWindow()
         {
-            PortableApp.Current.GetCurrentWindow().BackPressed += new WeakEventHandler<CancelEventArgs>(FloatingAddItemControl_BackPressed).Handler;
+            _backPressedHandler = new WeakEventHandler<CancelEventArgs>(FloatingAddItemControl_BackPressed).Handler;
+            PortableApp.Current.GetCurrentWindow().BackPressed += _backPressedHandler;
             DroidThemeColorApplier.ThemeChanged += ApplyThemeColors;
 
             base.OnAttachedToWindow();
         }
 
+        private EventHandler<CancelEventArgs> _backPressedHandler;
+
         protected override void OnDetachedFromWindow()
         {
+            if (_backPressedHandler != null)
+            {
+                PortableApp.Current.GetCurrentWindow().BackPressed -= _backPressedHandler;
+                _backPressedHandler = null;
+            }
+
             DroidThemeColorApplier.ThemeChanged -= ApplyThemeColors;
             base.OnDetachedFromWindow();
         }

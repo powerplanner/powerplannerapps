@@ -29,7 +29,31 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatT
 
         public override Task InvokeAsync(NavigateToPageToolParameters parameters)
         {
-            throw new NotImplementedException();
+            switch (parameters.Page)
+            {
+                case ChatPageType.Agenda:
+                    _mainScreenViewModel.SelectedItem = NavigationManager.MainMenuSelections.Agenda;
+                    break;
+                case ChatPageType.Calendar:
+                    _mainScreenViewModel.SelectedItem = NavigationManager.MainMenuSelections.Calendar;
+                    break;
+                case ChatPageType.Classes:
+                    _mainScreenViewModel.SelectedItem = NavigationManager.MainMenuSelections.Classes;
+                    break;
+                case ChatPageType.Schedule:
+                    _mainScreenViewModel.SelectedItem = NavigationManager.MainMenuSelections.Schedule;
+                    break;
+                case ChatPageType.Settings:
+                    _mainScreenViewModel.SelectedItem = NavigationManager.MainMenuSelections.Settings;
+                    break;
+                case ChatPageType.Years:
+                    _mainScreenViewModel.OpenOrShowYears();
+                    break;
+                default:
+                    throw new NotImplementedException($"The page type {parameters.Page} is not implemented.");
+            }
+
+            return Task.FromResult(true);
         }
     }
 }
