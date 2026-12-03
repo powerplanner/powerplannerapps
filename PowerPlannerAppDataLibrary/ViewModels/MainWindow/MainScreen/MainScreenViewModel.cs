@@ -1707,86 +1707,144 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen
 
         public void AddClass(bool navigateToClassAfterAdd = false, Action<DataLayer.DataItems.DataItemClass> onClassAddedAction = null)
         {
-            if (Classes == null)
+            try
             {
-                throw new InvalidOperationException("Classes list was null");
-            }
+                if (Classes == null)
+                {
+                    throw new InvalidOperationException("Classes list was null");
+                }
 
-            if (CurrentSemesterId == Guid.Empty)
-            {
-                throw new InvalidOperationException("CurrentSemesterId was empty");
-            }
+                if (CurrentSemesterId == Guid.Empty)
+                {
+                    throw new InvalidOperationException("CurrentSemesterId was empty");
+                }
 
-            ShowPopup(AddClassViewModel.CreateForAdd(this, new AddClassViewModel.AddParameter()
+                ShowPopup(AddClassViewModel.CreateForAdd(this, new AddClassViewModel.AddParameter()
+                {
+                    Classes = Classes.ToArray(),
+                    SemesterIdentifier = CurrentSemesterId,
+                    NavigateToClassAfterAdd = navigateToClassAfterAdd,
+                    OnClassAddedAction = onClassAddedAction
+                }));
+            }
+            catch (Exception ex)
             {
-                Classes = Classes.ToArray(),
-                SemesterIdentifier = CurrentSemesterId,
-                NavigateToClassAfterAdd = navigateToClassAfterAdd,
-                OnClassAddedAction = onClassAddedAction
-            }));
+                TelemetryExtension.Current?.TrackException(ex);
+            }
         }
 
         public void EditClass(ViewItemClass c)
         {
-            ShowPopup(AddClassViewModel.CreateForEdit(this, c));
+            try
+            {
+                ShowPopup(AddClassViewModel.CreateForEdit(this, c));
+            }
+            catch (Exception ex)
+            {
+                TelemetryExtension.Current?.TrackException(ex);
+            }
         }
 
         public void ShowChat()
         {
-            if (_chatViewModelState == null)
+            try
             {
-                _chatViewModelState = new ChatViewModelState(this);
-            }
+                if (_chatViewModelState == null)
+                {
+                    _chatViewModelState = new ChatViewModelState(this);
+                }
 
-            ShowPopup(new ChatViewModel(this, _chatViewModelState));
+                ShowPopup(new ChatViewModel(this, _chatViewModelState));
+            }
+            catch (Exception ex)
+            {
+                TelemetryExtension.Current?.TrackException(ex);
+            }
         }
 
         public void ShowItem(ViewItemTaskOrEvent item)
         {
-            ShowPopup(ViewTaskOrEventViewModel.Create(this, item));
+            try
+            {
+                ShowPopup(ViewTaskOrEventViewModel.Create(this, item));
+            }
+            catch (Exception ex)
+            {
+                TelemetryExtension.Current?.TrackException(ex);
+            }
         }
 
         public async Task<bool> ShowTaskOrEventAsync(Guid itemId)
         {
-            var semesterItems = SemesterItemsViewGroup.Load(CurrentLocalAccountId, CurrentSemester);
-            await semesterItems.LoadingTask;
-            var item = semesterItems.Items.OfType<ViewItemTaskOrEvent>().FirstOrDefault(i => i.Identifier == itemId);
-            if (item != null)
+            try
             {
-                ShowItem(item);
-                return true;
+                var semesterItems = SemesterItemsViewGroup.Load(CurrentLocalAccountId, CurrentSemester);
+                await semesterItems.LoadingTask;
+                var item = semesterItems.Items.OfType<ViewItemTaskOrEvent>().FirstOrDefault(i => i.Identifier == itemId);
+                if (item != null)
+                {
+                    ShowItem(item);
+                    return true;
+                }
+                return false;
             }
-            return false;
+            catch (Exception ex)
+            {
+                TelemetryExtension.Current?.TrackException(ex);
+                return false;
+            }
         }
 
         public async Task<bool> ShowHolidayAsync(Guid itemId)
         {
-            var semesterItems = SemesterItemsViewGroup.Load(CurrentLocalAccountId, CurrentSemester);
-            await semesterItems.LoadingTask;
-            var item = semesterItems.Items.OfType<ViewItemHoliday>().FirstOrDefault(i => i.Identifier == itemId);
-            if (item != null)
+            try
             {
-                ViewHoliday(item);
-                return true;
+                var semesterItems = SemesterItemsViewGroup.Load(CurrentLocalAccountId, CurrentSemester);
+                await semesterItems.LoadingTask;
+                var item = semesterItems.Items.OfType<ViewItemHoliday>().FirstOrDefault(i => i.Identifier == itemId);
+                if (item != null)
+                {
+                    ViewHoliday(item);
+                    return true;
+                }
+                return false;
             }
-            return false;
+            catch (Exception ex)
+            {
+                TelemetryExtension.Current?.TrackException(ex);
+                return false;
+            }
         }
 
         public void EditTaskOrEvent(ViewItemTaskOrEvent item)
         {
-            ShowPopup(AddTaskOrEventViewModel.CreateForEdit(this, new AddTaskOrEventViewModel.EditParameter()
+            try
             {
-                Item = item
-            }));
+                ShowPopup(AddTaskOrEventViewModel.CreateForEdit(this, new AddTaskOrEventViewModel.EditParameter()
+                {
+                    Item = item
+                }));
+            }
+            catch (Exception ex)
+            {
+                TelemetryExtension.Current?.TrackException(ex);
+            }
         }
 
         public void DuplicateAndEditTaskOrEvent(ViewItemTaskOrEvent item)
         {
-            ShowPopup(AddTaskOrEventViewModel.CreateForClone(this, new AddTaskOrEventViewModel.CloneParameter()
+            try
             {
-                Item = item,
-                Classes = Classes.ToArray()
-            }));
+                ShowPopup(AddTaskOrEventViewModel.CreateForClone(this, new AddTaskOrEventViewModel.CloneParameter()
+                {
+                    Item = item,
+                    Classes = Classes.ToArray()
+                }));
+            }
+            catch (Exception ex)
+            {
+                TelemetryExtension.Current?.TrackException(ex);
+            }
         }
 
         /// /// <summary>
@@ -1976,11 +2034,18 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen
 
         public void EditGrade(BaseViewItemMegaItem grade, bool whatIf = false)
         {
-            ShowPopup(AddGradeViewModel.CreateForEdit(this, new AddGradeViewModel.EditParameter()
+            try
             {
-                Item = grade,
-                IsInWhatIfMode = whatIf
-            }));
+                ShowPopup(AddGradeViewModel.CreateForEdit(this, new AddGradeViewModel.EditParameter()
+                {
+                    Item = grade,
+                    IsInWhatIfMode = whatIf
+                }));
+            }
+            catch (Exception ex)
+            {
+                TelemetryExtension.Current?.TrackException(ex);
+            }
         }
 
         public Task DeleteItem(BaseViewItem item)
@@ -1998,7 +2063,14 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen
 
         public void ViewHoliday(ViewItemHoliday holiday)
         {
-            this.ShowPopup(AddHolidayViewModel.CreateForEdit(this, holiday));
+            try
+            {
+                this.ShowPopup(AddHolidayViewModel.CreateForEdit(this, holiday));
+            }
+            catch (Exception ex)
+            {
+                TelemetryExtension.Current?.TrackException(ex);
+            }
         }
 
         /// <summary>
