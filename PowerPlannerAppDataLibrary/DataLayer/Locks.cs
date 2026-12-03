@@ -20,7 +20,7 @@ namespace PowerPlannerAppDataLibrary.DataLayer
 
         public static readonly MyAsyncLock _accountsLock = new MyAsyncLock();
 
-        private const int MILLISECOND_TIMEOUT = 20000;
+        private const int MILLISECOND_TIMEOUT = 8000;
 
 
         public static Task<IDisposable> LockDataForReadAsync([CallerMemberName]string callerName = null, string customMessage = null, [CallerFilePath]string callerFilePath = null)
@@ -54,21 +54,22 @@ namespace PowerPlannerAppDataLibrary.DataLayer
 
     public class MyAsyncReadWriteLockWithTracking
     {
-        private const int MILLISECOND_TIMEOUT = 20000;
-        private MyAsyncReadWriteLock _lock = new MyAsyncReadWriteLock();
+        private const int MILLISECOND_TIMEOUT = 8000;
+        private MyAsyncLock _lock = new MyAsyncLock();
         private List<LockingTracker> ActiveReadLocks = new List<LockingTracker>();
         private List<LockingTracker> ActiveWriteLocks = new List<LockingTracker>();
+        private readonly object _trackingLock = new object();
 
         public Task<IDisposable> LockForReadAsync([CallerMemberName]string callerName = null, string customMessage = null, [CallerFilePath]string callerFilePath = null)
         {
             return LockForReadAsync(delegate { return customMessage; }, callerName, callerFilePath);
         }
 
-        public async Task<IDisposable> LockForReadAsync(Func<string> customMessage, [CallerMemberName]string callerName = null, [CallerFilePath]string callerFilePath = null)
+        public Task<IDisposable> LockForReadAsync(Func<string> customMessage, [CallerMemberName]string callerName = null, [CallerFilePath]string callerFilePath = null)
         {
             // A single SQLite connection is shared per account. Serialize reads with writes so
             // commands and transactions never overlap on that connection.
-            return await LockForWriteAsync(customMessage, callerName, callerFilePath);
+            return LockForWriteAsync(customMessage, callerName, callerFilePath);
         }
 
         private string GetLocksThatAreHeld()
@@ -77,7 +78,7 @@ namespace PowerPlannerAppDataLibrary.DataLayer
             {
                 string answer = "";
 
-                lock (this)
+                lock (_trackingLock)
                 {
                     if (ActiveWriteLocks.Count > 0)
                     {
@@ -109,14 +110,22 @@ namespace PowerPlannerAppDataLibrary.DataLayer
         {
             try
             {
-                IDisposable answer = new LockingTracker(
-                    this,
-                    await _lock.LockWriteAsync(MILLISECOND_TIMEOUT),
-                    true,
-                    customMessage,
-                    callerName,
-                    callerFilePath);
-                return answer;
+                IDisposable actualLock = await _lock.LockAsync(MILLISECOND_TIMEOUT);
+                try
+                {
+                    return new LockingTracker(
+                        this,
+                        actualLock,
+                        true,
+                        customMessage,
+                        callerName,
+                        callerFilePath);
+                }
+                catch
+                {
+                    actualLock.Dispose();
+                    throw;
+                }
             }
             catch (TimeoutException ex)
             {
@@ -148,7 +157,7 @@ namespace PowerPlannerAppDataLibrary.DataLayer
 
                 try
                 {
-                    lock (_parent)
+                    lock (_parent._trackingLock)
                     {
                         if (_isWriteLock)
                         {
@@ -174,7 +183,7 @@ namespace PowerPlannerAppDataLibrary.DataLayer
 
                 try
                 {
-                    lock (_parent)
+                    lock (_parent._trackingLock)
                     {
                         if (_isWriteLock)
                         {

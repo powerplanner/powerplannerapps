@@ -101,6 +101,7 @@ namespace PowerPlannerUWP.Views
 
                 UpdateState();
                 UpdateDayHeaders();
+                UpdateContentMargins();
 
                 RenderAll();
 
@@ -293,7 +294,26 @@ namespace PowerPlannerUWP.Views
                 case nameof(ViewModel.HasAllDayItems):
                     UpdateTimePaddingBasedOnAllDayItems();
                     break;
+
+                case nameof(ViewModel.ContentMargins):
+                    UpdateContentMargins();
+                    break;
             }
+        }
+
+        private void UpdateContentMargins()
+        {
+            try
+            {
+                if (ViewModel != null)
+                {
+                    GridSchedule.Margin = new Thickness(ViewModel.ContentMargins.Left, 0, ViewModel.ContentMargins.Right, ViewModel.ContentMargins.Bottom);
+                    GridSchedule.CornerRadius = new CornerRadius(Vx.Views.Theme.Current.CornerRadius);
+                    EditingRoot.Margin = new Thickness(ViewModel.ContentMargins.Left, 0, ViewModel.ContentMargins.Right, ViewModel.ContentMargins.Bottom);
+                    EditingRoot.CornerRadius = new CornerRadius(Vx.Views.Theme.Current.CornerRadius);
+                }
+            }
+            catch { }
         }
 
         private void UpdateState()

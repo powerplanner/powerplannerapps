@@ -22,11 +22,12 @@ namespace PowerPlannerUWP.Extensions
             {
                 try
                 {
-                    _channel = await TimeoutTask.Create(PushNotificationChannelManager.CreatePushNotificationChannelForApplicationAsync().AsTask(), 3000);
+                    _channel = await PushNotificationChannelManager.CreatePushNotificationChannelForApplicationAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(3));
                 }
-                catch (OperationCanceledException)
+                catch (TimeoutException)
                 {
-                    TelemetryExtension.Current?.TrackEvent("CreatePushChannel_TimeoutExceeded");
+                    TelemetryExtension.Current?.TrackEvent("Error_CreatePushChannel_TimeoutExceeded");
+                    return null;
                 }
                 catch (Exception)
                 {

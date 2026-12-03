@@ -69,7 +69,7 @@
     </local:MainScreenContentViewHostGeneric.Resources>
     
 
-    <Grid x:Name="Root" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+    <Grid x:Name="Root">
 
         <Grid.Transitions>
             <TransitionCollection>
@@ -82,237 +82,239 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Pivot x:Name="PivotMain" SelectionChanged="PivotMain_SelectionChanged" Grid.Row="1">
+        <Grid x:Name="Content" Grid.Row="1" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+            <Pivot x:Name="PivotMain" SelectionChanged="PivotMain_SelectionChanged">
 
-            <Pivot.HeaderTemplate>
-                <DataTemplate>
-                    <Border
-                        Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
-                        Margin="0,0,-8,0">
-                        <TextBlock
-                                Text="{Binding}"
-                                FontSize="18"
-                            Margin="8,0,0,0"/>
-                    </Border>
-                </DataTemplate>
-            </Pivot.HeaderTemplate>
+                <Pivot.HeaderTemplate>
+                    <DataTemplate>
+                        <Border
+                            Background="{ThemeResource ApplicationPageBackgroundThemeBrush}"
+                            Margin="0,0,-8,0">
+                            <TextBlock
+                                    Text="{Binding}"
+                                    FontSize="18"
+                                Margin="8,0,0,0"/>
+                        </Border>
+                    </DataTemplate>
+                </Pivot.HeaderTemplate>
 
-            <PivotItem Header="{x:Bind data:R.S('ClassPage_PivotItemOverview.Header')}">
+                <PivotItem Header="{x:Bind data:R.S('ClassPage_PivotItemOverview.Header')}">
 
-                <ScrollViewer x:Name="ScrollViewerHome" Style="{StaticResource PageScrollViewerStyle}" SizeChanged="ScrollViewerHome_SizeChanged">
+                    <ScrollViewer x:Name="ScrollViewerHome" Style="{StaticResource PageScrollViewerStyle}" SizeChanged="ScrollViewerHome_SizeChanged">
 
-                    <Border
-                        x:Name="SquaresContainer">
+                        <Border
+                            x:Name="SquaresContainer">
 
-                    <interfaces:MySquaresGrid
-                            x:Name="HomeSquaresGrid"
-                            Rows="3"
-                            Columns="2"
-                            SpacingBetweenSquares="12"
-                            MinWidth="305"
-                            MaxWidth="500"
-                            Margin="8,0,8,20">
+                            <interfaces:MySquaresGrid
+                                x:Name="HomeSquaresGrid"
+                                Rows="3"
+                                Columns="2"
+                                SpacingBetweenSquares="12"
+                                MinWidth="305"
+                                MaxWidth="500"
+                                Margin="8,0,8,20">
 
-                        <Button
-                                x:Name="tileDetails"
-                                Style="{StaticResource TileStyle}"
-                                Grid.ColumnSpan="2"
-                                Click="tileDetails_Click">
+                                <Button
+                                    x:Name="tileDetails"
+                                    Style="{StaticResource TileStyle}"
+                                    Grid.ColumnSpan="2"
+                                    Click="tileDetails_Click">
 
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
 
-                                <TextBlock
-                                    Text="{x:Bind data:R.S('ClassPage_TextBlockDetails.Text')}"
-                                        Style="{ThemeResource SubtitleTextBlockStyle}"
-                                    FontWeight="Normal"/>
+                                        <TextBlock
+                                        Text="{x:Bind data:R.S('ClassPage_TextBlockDetails.Text')}"
+                                            Style="{ThemeResource SubtitleTextBlockStyle}"
+                                        FontWeight="Normal"/>
 
-                                <TextBlock
-                                        Text="{x:Bind ViewModel.ViewItemsGroupClass.Class.Details, Mode=OneWay, FallbackValue=[details]}"
-                                        Style="{ThemeResource CaptionTextBlockStyle}"
-                                        TextTrimming="CharacterEllipsis"
-                                        Grid.Row="1"/>
+                                        <TextBlock
+                                            Text="{x:Bind ViewModel.ViewItemsGroupClass.Class.Details, Mode=OneWay, FallbackValue=[details]}"
+                                            Style="{ThemeResource CaptionTextBlockStyle}"
+                                            TextTrimming="CharacterEllipsis"
+                                            Grid.Row="1"/>
 
-                            </Grid>
+                                    </Grid>
 
-                        </Button>
+                                </Button>
 
-                        <Button
-                                x:Name="tileClassTimes"
-                                Style="{StaticResource TileStyle}"
-                                Grid.Row="1"
-                                Click="tileClassTimes_Click">
+                                <Button
+                                    x:Name="tileClassTimes"
+                                    Style="{StaticResource TileStyle}"
+                                    Grid.Row="1"
+                                    Click="tileClassTimes_Click">
 
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
 
-                                <TextBlock
-                                    Text="{x:Bind data:R.S('ClassPage_TextBlockClassTimes.Text')}"
-                                        Style="{ThemeResource SubtitleTextBlockStyle}"
-                                    FontWeight="Normal"/>
+                                        <TextBlock
+                                        Text="{x:Bind data:R.S('ClassPage_TextBlockClassTimes.Text')}"
+                                            Style="{ThemeResource SubtitleTextBlockStyle}"
+                                        FontWeight="Normal"/>
 
-                                <ItemsControl
-                                    x:Name="SchedulesPreview"
-                                        Grid.Row="1"
-                                        ItemTemplate="{StaticResource DataTemplateDayPreview}">
-                                </ItemsControl>
+                                        <ItemsControl
+                                        x:Name="SchedulesPreview"
+                                            Grid.Row="1"
+                                            ItemTemplate="{StaticResource DataTemplateDayPreview}">
+                                        </ItemsControl>
 
-                            </Grid>
+                                    </Grid>
 
-                        </Button>
-
-
-                        <Button
-                                x:Name="tileTasks"
-                                Style="{StaticResource TileStyle}"
-                                Grid.Row="1"
-                                Grid.Column="1"
-                                Click="tileTasks_Click">
-
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
-
-                                <TextBlock
-                                    Text="{x:Bind data:R.S('ClassPage_TextBlockTasks.Text')}"
-                                        Style="{ThemeResource SubtitleTextBlockStyle}"
-                                    FontWeight="Normal"/>
-
-                                <ItemsControl
-                                    x:Name="TasksPreview"
-                                        Grid.Row="1"
-                                        Style="{StaticResource TasksOrEventsPreviewItemsControlStyle}">
-                                </ItemsControl>
-
-                            </Grid>
-
-                        </Button>
+                                </Button>
 
 
-                        <Button
-                                x:Name="tileEvents"
-                                Style="{StaticResource TileStyle}"
-                                Grid.Row="2"
-                                Grid.Column="1"
-                                Click="tileEvents_Click">
+                                <Button
+                                    x:Name="tileTasks"
+                                    Style="{StaticResource TileStyle}"
+                                    Grid.Row="1"
+                                    Grid.Column="1"
+                                    Click="tileTasks_Click">
 
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
 
-                                <TextBlock
-                                    Text="{x:Bind data:R.S('ClassPage_TextBlockEvents.Text')}"
-                                        Style="{ThemeResource SubtitleTextBlockStyle}"
-                                    FontWeight="Normal"/>
+                                        <TextBlock
+                                        Text="{x:Bind data:R.S('ClassPage_TextBlockTasks.Text')}"
+                                            Style="{ThemeResource SubtitleTextBlockStyle}"
+                                        FontWeight="Normal"/>
 
-                                <ItemsControl
-                                    x:Name="EventsPreview"
-                                        Grid.Row="1"
-                                        Style="{StaticResource TasksOrEventsPreviewItemsControlStyle}">
-                                </ItemsControl>
+                                        <ItemsControl
+                                        x:Name="TasksPreview"
+                                            Grid.Row="1"
+                                            Style="{StaticResource TasksOrEventsPreviewItemsControlStyle}">
+                                        </ItemsControl>
 
-                            </Grid>
+                                    </Grid>
 
-                        </Button>
+                                </Button>
 
 
-                        <Button
-                                x:Name="tileGrades"
-                                Style="{StaticResource TileStyle}"
-                                Grid.Row="2"
-                                Click="tileGrades_Click">
+                                <Button
+                                    x:Name="tileEvents"
+                                    Style="{StaticResource TileStyle}"
+                                    Grid.Row="2"
+                                    Grid.Column="1"
+                                    Click="tileEvents_Click">
 
-                            <StackPanel>
-                                <TextBlock
-                                    Text="{x:Bind data:R.S('ClassPage_TextBlockGrades.Text')}"
-                                        Style="{ThemeResource SubtitleTextBlockStyle}"
-                                    FontWeight="Normal"/>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
 
-                                <TextBlock
-                                        Text="{x:Bind ViewModel.ViewItemsGroupClass.Class.Grade, Mode=OneWay, Converter={StaticResource NumberToFormatConverter}, ConverterParameter='0.##%', FallbackValue=[percent]}"
-                                        Style="{ThemeResource CaptionTextBlockStyle}"
-                                        MaxLines="1"/>
+                                        <TextBlock
+                                        Text="{x:Bind data:R.S('ClassPage_TextBlockEvents.Text')}"
+                                            Style="{ThemeResource SubtitleTextBlockStyle}"
+                                        FontWeight="Normal"/>
 
-                                <TextBlock
-                                        Text="{x:Bind ViewModel.ViewItemsGroupClass.Class.GpaString, Mode=OneWay}"
-                                        Style="{ThemeResource CaptionTextBlockStyle}"
-                                        MaxLines="1"/>
+                                        <ItemsControl
+                                        x:Name="EventsPreview"
+                                            Grid.Row="1"
+                                            Style="{StaticResource TasksOrEventsPreviewItemsControlStyle}">
+                                        </ItemsControl>
 
-                                <TextBlock
-                                        Text="{x:Bind ViewModel.ViewItemsGroupClass.Class.Credits, Mode=OneWay, Converter={StaticResource CreditsToStringConverter}, ConverterParameter=IncludeCredits}"
-                                        Style="{ThemeResource CaptionTextBlockStyle}"
-                                        MaxLines="1"
-                                        Foreground="{ThemeResource ApplicationSecondaryForegroundThemeBrush}"/>
+                                    </Grid>
 
-                            </StackPanel>
+                                </Button>
 
-                        </Button>
 
-                    </interfaces:MySquaresGrid>
-                    </Border>
+                                <Button
+                                    x:Name="tileGrades"
+                                    Style="{StaticResource TileStyle}"
+                                    Grid.Row="2"
+                                    Click="tileGrades_Click">
 
-                </ScrollViewer>
+                                    <StackPanel>
+                                        <TextBlock
+                                        Text="{x:Bind data:R.S('ClassPage_TextBlockGrades.Text')}"
+                                            Style="{ThemeResource SubtitleTextBlockStyle}"
+                                        FontWeight="Normal"/>
 
-            </PivotItem>
+                                        <TextBlock
+                                            Text="{x:Bind ViewModel.ViewItemsGroupClass.Class.Grade, Mode=OneWay, Converter={StaticResource NumberToFormatConverter}, ConverterParameter='0.##%', FallbackValue=[percent]}"
+                                            Style="{ThemeResource CaptionTextBlockStyle}"
+                                            MaxLines="1"/>
 
-            <!--Details-->
-            <PivotItem x:Name="PivotItemDetails" Header="{x:Bind data:R.S('ClassPage_PivotItemDetails.Header')}">
-                
-            </PivotItem>
+                                        <TextBlock
+                                            Text="{x:Bind ViewModel.ViewItemsGroupClass.Class.GpaString, Mode=OneWay}"
+                                            Style="{ThemeResource CaptionTextBlockStyle}"
+                                            MaxLines="1"/>
 
-            <!--Class times-->
-            <PivotItem x:Name="PivotItemTimes" Header="{x:Bind data:R.S('ClassPage_PivotItemTimes.Header')}">
+                                        <TextBlock
+                                            Text="{x:Bind ViewModel.ViewItemsGroupClass.Class.Credits, Mode=OneWay, Converter={StaticResource CreditsToStringConverter}, ConverterParameter=IncludeCredits}"
+                                            Style="{ThemeResource CaptionTextBlockStyle}"
+                                            MaxLines="1"
+                                            Foreground="{ThemeResource ApplicationSecondaryForegroundThemeBrush}"/>
 
-            </PivotItem>
+                                    </StackPanel>
 
-            <!--Tasks-->
-            <PivotItem x:Name="PivotItemTasks" Header="{x:Bind data:R.S('ClassPage_PivotItemTasks.Header')}">
+                                </Button>
 
-            </PivotItem>
+                            </interfaces:MySquaresGrid>
+                        </Border>
 
-            <!--Events-->
-            <PivotItem x:Name="PivotItemEvents" Header="{x:Bind data:R.S('ClassPage_PivotItemEvents.Header')}">
+                    </ScrollViewer>
 
-            </PivotItem>
-            
-            <!--Grades-->
-            <PivotItem x:Name="PivotItemGrades" Header="{x:Bind data:R.S('ClassPage_PivotItemGrades.Header')}" Margin="0">
+                </PivotItem>
 
-            </PivotItem>
+                <!--Details-->
+                <PivotItem x:Name="PivotItemDetails" Header="{x:Bind data:R.S('ClassPage_PivotItemDetails.Header')}">
 
-        </Pivot>
+                </PivotItem>
 
-        <Grid Height="48" Grid.Row="1" x:Name="GridTopBar" VerticalAlignment="Top" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+                <!--Class times-->
+                <PivotItem x:Name="PivotItemTimes" Header="{x:Bind data:R.S('ClassPage_PivotItemTimes.Header')}">
 
-            <Rectangle
-                    Height="4"
-                    Fill="{x:Bind ViewModel.ViewItemsGroupClass.Class.Color, Mode=OneWay, Converter={StaticResource ColorToBrushConverter}}"
-                    VerticalAlignment="Center"
-                Margin="20,0,20,0"/>
+                </PivotItem>
 
-            <Border
-                Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="12,-2,12,0"
-                x:Name="BorderClassName">
+                <!--Tasks-->
+                <PivotItem x:Name="PivotItemTasks" Header="{x:Bind data:R.S('ClassPage_PivotItemTasks.Header')}">
 
-                <TextBlock
-                    Text="{x:Bind ViewModel.ViewItemsGroupClass.Class.Name, Mode=OneWay}"
-                    Style="{ThemeResource SubtitleTextBlockStyle}"
-                    Margin="6,0,6,0"
-                    TextWrapping="NoWrap"
-                    TextLineBounds="Tight"/>
+                </PivotItem>
 
-            </Border>
+                <!--Events-->
+                <PivotItem x:Name="PivotItemEvents" Header="{x:Bind data:R.S('ClassPage_PivotItemEvents.Header')}">
 
+                </PivotItem>
+
+                <!--Grades-->
+                <PivotItem x:Name="PivotItemGrades" Header="{x:Bind data:R.S('ClassPage_PivotItemGrades.Header')}" Margin="0">
+
+                </PivotItem>
+
+            </Pivot>
+
+            <Grid Height="48" x:Name="GridTopBar" VerticalAlignment="Top" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+
+                <Rectangle
+                        Height="4"
+                        Fill="{x:Bind ViewModel.ViewItemsGroupClass.Class.Color, Mode=OneWay, Converter={StaticResource ColorToBrushConverter}}"
+                        VerticalAlignment="Center"
+                    Margin="20,0,20,0"/>
+
+                <Border
+                    Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="12,-2,12,0"
+                    x:Name="BorderClassName">
+
+                    <TextBlock
+                        Text="{x:Bind ViewModel.ViewItemsGroupClass.Class.Name, Mode=OneWay}"
+                        Style="{ThemeResource SubtitleTextBlockStyle}"
+                        Margin="6,0,6,0"
+                        TextWrapping="NoWrap"
+                        TextLineBounds="Tight"/>
+
+                </Border>
+
+            </Grid>
         </Grid>
 
         <VisualStateManager.VisualStateGroups>

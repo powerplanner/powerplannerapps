@@ -66,6 +66,30 @@ namespace PowerPlannerUWP.Views
             _toolbar.OnUnpinClass = UnpinClass;
 
             Root.Children.Add(_toolbar.Render());
+
+            ViewModel.PropertyChanged += new ToolsPortable.WeakEventHandler<PropertyChangedEventArgs>(ViewModel_PropertyChanged).Handler;
+            UpdateContentMargins();
+        }
+
+        private void ViewModel_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(ClassViewModel.ContentMargins))
+            {
+                UpdateContentMargins();
+            }
+        }
+
+        private void UpdateContentMargins()
+        {
+            try
+            {
+                if (ViewModel != null)
+                {
+                    Content.Margin = new Thickness(ViewModel.ContentMargins.Left, 0, ViewModel.ContentMargins.Right, ViewModel.ContentMargins.Bottom);
+                    Content.CornerRadius = new CornerRadius(Vx.Views.Theme.Current.CornerRadius);
+                }
+            }
+            catch { }
         }
 
         private void ClassView_Loaded(object sender, RoutedEventArgs e)

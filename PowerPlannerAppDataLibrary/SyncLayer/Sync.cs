@@ -523,6 +523,7 @@ namespace PowerPlannerAppDataLibrary.SyncLayer
                             && response.Error != SyncResponse.USERNAME_CHANGED
                             && response.Error != SyncResponse.DEVICE_NOT_FOUND
                             && response.Error != SyncResponse.INCORRECT_CREDENTIALS
+                            && response.Error != SyncResponse.NO_ACCOUNT
                             && !response.Error.StartsWith("Backend error."))
                         {
                             TelemetryExtension.Current?.TrackException(new Exception("SyncError: " + response.Error));

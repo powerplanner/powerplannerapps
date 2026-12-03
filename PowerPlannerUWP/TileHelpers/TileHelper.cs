@@ -61,6 +61,11 @@ namespace PowerPlannerUWP.TileHelpers
                 });
             }
 
+            catch (InvalidOperationException ex) when (ex.Message != null && ex.Message == "Collection was modified; enumeration operation may not execute.")
+            {
+                // Expected, ignore. This happens when a data change occurred while we were enumerating the tiles, which is fine since we'll just update the tiles again on the next data change.
+            }
+
             catch (Exception ex)
             {
                 TelemetryExtension.Current?.TrackException(ex);
