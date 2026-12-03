@@ -26,7 +26,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels
 
         internal void RefreshContentNookInsetsAndMargins()
         {
-            MarkDirty();
+            OnPropertyChanged(nameof(NookInsets), nameof(ContentMargins));
         }
 
         public ComponentViewModel(BaseViewModel parent) : base(parent)
