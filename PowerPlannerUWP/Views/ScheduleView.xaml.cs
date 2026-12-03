@@ -307,7 +307,7 @@ namespace PowerPlannerUWP.Views
             {
                 if (ViewModel != null)
                 {
-                    GridSchedule.Margin = new Thickness(ViewModel.ContentMargins.Left, 0, ViewModel.ContentMargins.Right, ViewModel.ContentMargins.Bottom);
+                    GridSchedule.Margin = new Thickness(ViewModel.ContentMargins.Left, 0, ViewModel.ContentMargins.Right, ViewModel.LayoutMode == ScheduleViewModel.LayoutModes.SplitEditing ? 6 : ViewModel.ContentMargins.Bottom);
                     GridSchedule.CornerRadius = new CornerRadius(Vx.Views.Theme.Current.CornerRadius);
                     if (EditingRoot != null)
                     {
