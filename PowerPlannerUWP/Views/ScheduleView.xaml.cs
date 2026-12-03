@@ -309,8 +309,11 @@ namespace PowerPlannerUWP.Views
                 {
                     GridSchedule.Margin = new Thickness(ViewModel.ContentMargins.Left, 0, ViewModel.ContentMargins.Right, ViewModel.ContentMargins.Bottom);
                     GridSchedule.CornerRadius = new CornerRadius(Vx.Views.Theme.Current.CornerRadius);
-                    EditingRoot.Margin = new Thickness(ViewModel.ContentMargins.Left, 0, ViewModel.ContentMargins.Right, ViewModel.ContentMargins.Bottom);
-                    EditingRoot.CornerRadius = new CornerRadius(Vx.Views.Theme.Current.CornerRadius);
+                    if (EditingRoot != null)
+                    {
+                        EditingRoot.Margin = new Thickness(ViewModel.ContentMargins.Left, 0, ViewModel.ContentMargins.Right, ViewModel.ContentMargins.Bottom);
+                        EditingRoot.CornerRadius = new CornerRadius(Vx.Views.Theme.Current.CornerRadius);
+                    }
                 }
             }
             catch { }
@@ -514,11 +517,13 @@ namespace PowerPlannerUWP.Views
         private void GoToEditingState()
         {
             VisualStateManager.GoToState(this, "EditingState", true);
+            UpdateContentMargins();
         }
 
         private void GoToFullEditingState()
         {
             VisualStateManager.GoToState(this, "FullEditingState", true);
+            UpdateContentMargins();
         }
 
         private void GoToNormalState()
