@@ -51,6 +51,12 @@ namespace PowerPlannerAndroid.Extensions
                         TelemetryExtension.Current?.TrackMetric("Error_PushChannel_ServiceNotAvailable", 1);
                         token = null;
                     }
+                    catch (Java.IO.IOException ex) when (ex.Message != null && ex.Message.Contains("FCM Registration failed!"))
+                    {
+                        // Firebase might not be on the device / etc
+                        TelemetryExtension.Current?.TrackMetric("Error_PushChannel_FCMRegistrationFailed", 1);
+                        token = null;
+                    }
 
                     System.Diagnostics.Debug.WriteLine("FirebaseToken: " + token);
                     return token;
