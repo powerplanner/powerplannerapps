@@ -10,6 +10,32 @@ namespace Vx.iOS
 {
     public static class VxiOSContextMenu
     {
+        /// <summary>
+        /// Called when generating a context menu or a menu item's click handler throws. Exceptions thrown from these native callbacks would otherwise crash the app.
+        /// </summary>
+        public static Action<Exception> ExceptionHandler { get; set; }
+
+        internal static void ReportException(Exception ex)
+        {
+            try
+            {
+                ExceptionHandler?.Invoke(ex);
+            }
+            catch { }
+        }
+
+        private static void InvokeClick(Action click)
+        {
+            try
+            {
+                click?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                ReportException(ex);
+            }
+        }
+
         public static UIMenu CreateMenu(ContextMenu menu)
         {
             return CreateMenu(menu.Items);
@@ -100,7 +126,7 @@ namespace Vx.iOS
                 {
                     return UIMenu.Create(cmItem.Text, cmItem.Glyph.GlyphToUIImage(), UIMenuIdentifier.None, default(UIMenuOptions), CreateMenuElements(cmItem.SubItems.Where(i => i != null)));
                 }
-                var a = UIAction.Create(cmItem.Text, cmItem.Glyph.GlyphToUIImage(), null, _ => cmItem.Click?.Invoke());
+                var a = UIAction.Create(cmItem.Text, cmItem.Glyph.GlyphToUIImage(), null, _ => InvokeClick(cmItem.Click));
                 if (cmItem.Style == MenuItemStyle.Destructive)
                 {
                     a.Attributes = UIMenuElementAttributes.Destructive;
@@ -109,7 +135,7 @@ namespace Vx.iOS
             }
             else if (item is MenuRadioItem rItem)
             {
-                return UIAction.Create(rItem.Text, rItem.IsChecked ? UIImage.GetSystemImage("checkmark") : null, null, _ => rItem.Click?.Invoke());
+                return UIAction.Create(rItem.Text, rItem.IsChecked ? UIImage.GetSystemImage("checkmark") : null, null, _ => InvokeClick(rItem.Click));
             }
 
             return null;

@@ -791,8 +791,8 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.TasksOrEve
                 Type = type,
                 ImageNames = cloneParams.Item.ImageNames.ToArray(),
                 IsInDifferentTimeZone = parent.FindAncestorOrSelf<MainScreenViewModel>().CurrentAccount.IsInDifferentTimeZone,
-                Class = c, // Assign class last, since it also assigns weight categories
                 SelectedWeightCategory = cloneParams.Item.WeightCategory,
+                Class = c, // Assign class last, since it also assigns weight categories
                 _checklist = new VxState<ViewItemChecklistItem[]>(cloneParams.Item.Checklist.Select(i => i.Clone()).ToArray()),
                 _priority = new VxState<ViewPriority>(cloneParams.Item.Priority)
             };

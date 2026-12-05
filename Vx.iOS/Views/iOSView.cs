@@ -358,15 +358,32 @@ namespace Vx.iOS.Views
 
             public UIContextMenuConfiguration GetConfigurationForMenu(UIContextMenuInteraction interaction, CGPoint location)
             {
-                List<UIMenuElement> elementList = new List<UIMenuElement>();
-
-                var cm = _iosView.VxView.ContextMenu?.Invoke();
-                if (cm == null)
+                try
                 {
+                    var cm = _iosView.VxView.ContextMenu?.Invoke();
+                    if (cm == null)
+                    {
+                        return null;
+                    }
+
+                    return UIContextMenuConfiguration.Create(null, null, a =>
+                    {
+                        try
+                        {
+                            return VxiOSContextMenu.CreateMenu(cm);
+                        }
+                        catch (Exception ex)
+                        {
+                            VxiOSContextMenu.ReportException(ex);
+                            return null;
+                        }
+                    });
+                }
+                catch (Exception ex)
+                {
+                    VxiOSContextMenu.ReportException(ex);
                     return null;
                 }
-
-                return UIContextMenuConfiguration.Create(null, null, a => VxiOSContextMenu.CreateMenu(cm));
             }
         }
     }

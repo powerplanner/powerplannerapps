@@ -141,6 +141,7 @@ namespace PowerPlanneriOS
             _hasActivatedWindow = false;
 
             TelemetryExtension.Current = new iOSTelemetryExtension();
+            GlobalExceptionHandler.Install();
             InAppPurchaseExtension.Current = new iOSInAppPurchaseExtension();
             PushExtension.Current = new iOSPushExtension();
             BrowserExtension.Current = new iOSBrowserExtension();
