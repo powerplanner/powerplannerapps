@@ -245,7 +245,7 @@ namespace PowerPlannerAppDataLibrary.Components
                         Margin = new Thickness(eventLeft, scheduleTop + INITIAL_MARGIN + (float)e.TopOffset, 0, 0),
                         Children =
                         {
-                            ExpandableTaskOrEventComponent.CreateView(e, ExpandedTaskOrEvent.Value, exp => ExpandedTaskOrEvent.Value = exp)
+                            ExpandableTaskOrEventComponent.CreateView(e, ExpandedTaskOrEvent.Value, exp => ExpandedTaskOrEvent.Value = exp, ViewModel)
                         }
                     });
                 }

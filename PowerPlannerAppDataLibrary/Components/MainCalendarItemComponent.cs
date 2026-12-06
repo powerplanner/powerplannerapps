@@ -17,9 +17,9 @@ namespace PowerPlannerAppDataLibrary.Components
 {
     public partial class MainCalendarItemComponent : VxComponent
     {
-        public ViewItemTaskOrEvent Item { get; set; }
-        public BaseMainScreenViewModelDescendant ViewModel { get; set; }
-        public Action<ViewItemTaskOrEvent> ShowItem { get; set; }
+        public required ViewItemTaskOrEvent Item { get; set; }
+        public required BaseMainScreenViewModelDescendant ViewModel { get; set; }
+        public required Action<ViewItemTaskOrEvent> ShowItem { get; set; }
 
         protected override void RegisterPropertySubscriptions()
         {

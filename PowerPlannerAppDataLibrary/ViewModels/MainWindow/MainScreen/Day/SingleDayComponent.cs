@@ -177,6 +177,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Day
                 return new DayScheduleSnapshotComponent
                 {
                     ArrangedItems = arranger,
+                    ViewModel = ViewModel as BaseMainScreenViewModelDescendant,
                     Margin = new Thickness(0, 6, 0, 0)
                 };
             }

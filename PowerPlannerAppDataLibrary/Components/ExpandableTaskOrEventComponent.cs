@@ -2,6 +2,7 @@ using PowerPlannerAppDataLibrary.App;
 using PowerPlannerAppDataLibrary.Helpers;
 using PowerPlannerAppDataLibrary.ViewItems;
 using PowerPlannerAppDataLibrary.ViewLists;
+using PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -19,6 +20,7 @@ namespace PowerPlannerAppDataLibrary.Components
         public DayScheduleItemsArranger.EventItem EventItem { get; set; }
         public bool IsExpanded { get; set; }
         public Action<DayScheduleItemsArranger.EventItem> SetExpanded { get; set; }
+        public BaseMainScreenViewModelDescendant ViewModel { get; set; }
         public override bool SubscribeToMouseEvents => true;
         private DateTime _ignoreMouseTill;
         public const float ADDITIONAL_CIRCLES_MARGIN = 2;
@@ -27,7 +29,7 @@ namespace PowerPlannerAppDataLibrary.Components
         /// <summary>
         /// Renders the appropriate view for the event item, which is either the expandable component or the plain full width item.
         /// </summary>
-        public static View CreateView(DayScheduleItemsArranger.EventItem e, DayScheduleItemsArranger.EventItem expandedItem, Action<DayScheduleItemsArranger.EventItem> setExpanded)
+        public static View CreateView(DayScheduleItemsArranger.EventItem e, DayScheduleItemsArranger.EventItem expandedItem, Action<DayScheduleItemsArranger.EventItem> setExpanded, BaseMainScreenViewModelDescendant viewModel)
         {
             bool hasAdditionalItems = e.AdditionalItems != null && e.AdditionalItems.Count > 0;
 
@@ -37,7 +39,8 @@ namespace PowerPlannerAppDataLibrary.Components
                 {
                     EventItem = e,
                     IsExpanded = expandedItem == e,
-                    SetExpanded = setExpanded
+                    SetExpanded = setExpanded,
+                    ViewModel = viewModel
                 };
             }
 
@@ -102,6 +105,7 @@ namespace PowerPlannerAppDataLibrary.Components
                     expandedItems.Children.Add(new MainCalendarItemComponent
                     {
                         Item = i,
+                        ViewModel = ViewModel,
                         ShowItem = item => PowerPlannerApp.Current.GetMainScreenViewModel().ShowItem(item),
                         Margin = new Thickness(0, expandedItems.Children.Count == 0 ? 0 : 1, 0, 0)
                     });

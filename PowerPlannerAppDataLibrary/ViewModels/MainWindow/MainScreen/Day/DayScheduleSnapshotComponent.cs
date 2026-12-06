@@ -22,6 +22,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Day
         public static readonly float HEIGHT_OF_HOUR = TIME_INDICATOR_SIZE + GAP_SIZE;
 
         public DayScheduleItemsArranger ArrangedItems { get; set; }
+        public BaseMainScreenViewModelDescendant ViewModel { get; set; }
 
         private VxState<DayScheduleItemsArranger.EventItem> ExpandedTaskOrEvent = new VxState<DayScheduleItemsArranger.EventItem>(null);
 
@@ -110,7 +111,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Day
                 AddVisualItem(
                     root,
                     e,
-                    ExpandableTaskOrEventComponent.CreateView(e, ExpandedTaskOrEvent.Value, exp => ExpandedTaskOrEvent.Value = exp),
+                    ExpandableTaskOrEventComponent.CreateView(e, ExpandedTaskOrEvent.Value, exp => ExpandedTaskOrEvent.Value = exp, ViewModel),
                     isCollapsed: e.IsCollapsedMode && ExpandedTaskOrEvent.Value != e);
             }
 

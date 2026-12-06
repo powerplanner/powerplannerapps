@@ -106,6 +106,11 @@ namespace PowerPlannerAppDataLibrary.App
         {
             string changedText = "";
 
+            if (v < new Version(2612, 5))
+            {
+                changedText += "\n - Fixed issue with context menu on expanded schedule items.";
+            }
+
             if (v < new Version(2611, 30) && v >= new Version(2611, 29))
             {
                 changedText += "\n - Fixed issue with saving custom times on events.";
