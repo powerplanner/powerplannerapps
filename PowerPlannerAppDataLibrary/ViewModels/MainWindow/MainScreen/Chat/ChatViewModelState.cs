@@ -18,6 +18,7 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using ToolsPortable;
+using Vx.Views;
 using static PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat.ChatViewModelState;
 
 namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
@@ -33,6 +34,8 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
         public ObservableCollection<ChatMessage> Messages { get; private init; } = [];
 
         public string CurrentInput { get; private set; }
+
+        public List<Attachment> InputAttachments { get; private set; } = [];
 
         private CancellationTokenSource _cancellationTokenSource = new CancellationTokenSource();
 
@@ -55,6 +58,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
         {
             _chatSessionId = Guid.NewGuid();
             Messages.Add(new ChatMessage(ChatRole.Assistant, "How can I help you today?"));
+            InputAttachments = [];
         }
 
         private bool _hasInput;
@@ -774,6 +778,118 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                     }
                 }
             }
+        }
+
+        public async void HandlePastedImages(IReadOnlyList<PastedImage> pastedImages)
+        {
+            if (pastedImages == null || pastedImages.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var image in pastedImages)
+            {
+                InputAttachments.Add(new Attachment
+                {
+                    Data = image.Data,
+                    FileName = "Image " + (InputAttachments.Count + 1),
+                    MediaType = image.MediaType,
+                    BytesSent = 0,
+                    TotalBytes = image.Data.Length
+                });
+            }
+            OnPropertyChanged(nameof(InputAttachments));
+
+            UploadNextAttachment();
+        }
+
+        public void RemoveAttachment(Attachment attachment)
+        {
+            if (InputAttachments.Contains(attachment))
+            {
+                attachment.CancellationTokenSource.Cancel();
+                InputAttachments.Remove(attachment);
+                OnPropertyChanged(nameof(InputAttachments));
+            }
+        }
+
+        private void UploadNextAttachment()
+        {
+            if (InputAttachments.Any(i => i.State == AttachmentState.Uploading))
+            {
+                return;
+            }
+
+            var nextAttachment = InputAttachments.FirstOrDefault(i => i.State == AttachmentState.Pending);
+            if (nextAttachment != null)
+            {
+                UploadAttachment(nextAttachment);
+            }
+        }
+
+        private async void UploadAttachment(Attachment attachment)
+        {
+            attachment.State = AttachmentState.Uploading;
+            attachment.BytesSent = 0;
+            attachment.CancellationTokenSource = new CancellationTokenSource();
+            OnPropertyChanged(nameof(InputAttachments));
+
+            try
+            {
+                await SyncLayer.FileUploader.UploadFileAsync(
+                    _mainScreenViewModel.CurrentAccount,
+                    attachment.Data,
+                    attachment.FileName,
+                    new Progress<Tuple<long, long>>(progress =>
+                    {
+                        attachment.BytesSent = progress.Item1;
+                        attachment.TotalBytes = progress.Item2;
+
+                        PortableDispatcher.GetCurrentDispatcher().Run(delegate
+                        {
+                            OnPropertyChanged(nameof(InputAttachments));
+                        });
+                    }),
+                    attachment.CancellationTokenSource.Token);
+
+                attachment.State = AttachmentState.Uploaded;
+                OnPropertyChanged(nameof(InputAttachments));
+            }
+            catch (OperationCanceledException)
+            {
+                attachment.State = AttachmentState.Failed;
+                OnPropertyChanged(nameof(InputAttachments));
+            }
+            catch (Exception ex)
+            {
+                attachment.State = AttachmentState.Failed;
+                attachment.Error = ex.Message;
+                OnPropertyChanged(nameof(InputAttachments));
+            }
+            finally
+            {
+                UploadNextAttachment();
+            }
+        }
+
+        public class Attachment
+        {
+            public byte[] Data { get; set; }
+            public string FileName { get; set; }
+            public string MediaType { get; set; }
+            public long BytesSent { get; set; }
+            public long TotalBytes { get; set; }
+            public AttachmentState State { get; set; } = AttachmentState.Pending;
+            public CancellationTokenSource CancellationTokenSource { get; set; } = new CancellationTokenSource();
+            public string Error { get; set; }
+        }
+
+        public enum AttachmentState
+        {
+            Pending,
+            Uploading,
+            Uploaded,
+            Failed
         }
 
         public class ChatTurnTool

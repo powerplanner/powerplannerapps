@@ -167,6 +167,12 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                 }
             };
 
+            LinearLayout attachments = new LinearLayout();
+            foreach (var a in _state.InputAttachments)
+            {
+                attachments.Children.Add(RenderAttachment(a));
+            }
+
             return new LinearLayout
             {
                 BackgroundColor = Theme.Current.PopupPageBackgroundColor,
@@ -177,6 +183,8 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                         Content = renderedMessages,
                         ScrollToBottomWhenContentHeightChanges = true
                     }.LinearLayoutWeight(1),
+
+                    attachments,
 
                     new LinearLayout
                     {
@@ -190,11 +198,83 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Chat
                                 Text = new VxValue<string>(_state.CurrentInput, v => _state.SetCurrentInputSilently(v)),
                                 OnSubmit = _state.SendMessage,
                                 AutoFocus = true,
-                                IsEnabled = _state.IsLoading == false
+                                IsEnabled = _state.IsLoading == false,
+                                OnImagesPasted = _state.HandlePastedImages
                             }.LinearLayoutWeight(1),
 
                             sendButton
                         }
+                    }
+                }
+            };
+        }
+
+        private View RenderAttachment(ChatViewModelState.Attachment attachment)
+        {
+            bool isUploadingOrPending = attachment.State == ChatViewModelState.AttachmentState.Uploading || attachment.State == ChatViewModelState.AttachmentState.Pending;
+            string glyph;
+            switch (attachment.State)
+            {
+                case ChatViewModelState.AttachmentState.Pending:
+                case ChatViewModelState.AttachmentState.Uploading:
+                    glyph = MaterialDesign.MaterialDesignIcons.FileUpload;
+                    break;
+
+                case ChatViewModelState.AttachmentState.Uploaded:
+                    glyph = MaterialDesign.MaterialDesignIcons.Check;
+                    break;
+
+                default:
+                    glyph = MaterialDesign.MaterialDesignIcons.ErrorOutline;
+                    break;
+            }
+
+            return new Border
+            {
+                BackgroundColor = Theme.Current.BackgroundAlt1Color,
+                CornerRadius = 6,
+                Margin = new Thickness(0, 6, 0, 0),
+                Content = new FrameLayout
+                {
+                    Children =
+                    {
+                        new LinearLayout
+                        {
+                            Orientation = Orientation.Horizontal,
+                            Children =
+                            {
+                                new FontIcon
+                                {
+                                    Glyph = glyph,
+                                    Color = Theme.Current.SubtleForegroundColor,
+                                    FontSize = 14,
+                                    Margin = new Thickness(0, 0, 6, 0)
+                                },
+                                new TextBlock
+                                {
+                                    Text = attachment.FileName,
+                                    TextColor = Theme.Current.ForegroundColor,
+                                    IsTextSelectionEnabled = true,
+                                    WrapText = false,
+                                    FontSize = Theme.Current.CaptionFontSize
+                                }.LinearLayoutWeight(1),
+                                new FontIcon
+                                {
+                                    Glyph = MaterialDesign.MaterialDesignIcons.Close,
+                                    Color = Theme.Current.SubtleForegroundColor,
+                                    FontSize = 14,
+                                    Tapped = () => _state.RemoveAttachment(attachment)
+                                }
+                            }
+                        },
+
+                        isUploadingOrPending ? new ProgressBar
+                        {
+                            IsIndeterminate = attachment.State == ChatViewModelState.AttachmentState.Pending,
+                            Color = Theme.Current.AccentColor,
+                            Value = attachment.TotalBytes > 0 ? (double)attachment.BytesSent / attachment.TotalBytes : 0,
+                            VerticalAlignment = VerticalAlignment.Bottom
+                        } : null
                     }
                 }
             };

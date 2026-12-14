@@ -1174,62 +1174,6 @@ namespace PowerPlannerAppDataLibrary.SyncLayer
             return await imagesFolder.GetFileAsync(image);
         }
 
-        public delegate void ProgressDelegate(long sentBytes, long totalBytes);
-
-        private class ProgressStream : Stream
-        {
-            private Stream _stream;
-            private long _totalBytes;
-            private ProgressDelegate _progress;
-            public ProgressStream(Stream stream, ProgressDelegate progress)
-            {
-                _stream = stream;
-                _totalBytes = stream.Length;
-                _progress = progress;
-            }
-
-            public override bool CanRead => _stream.CanRead;
-
-            public override bool CanSeek => _stream.CanSeek;
-
-            public override bool CanWrite => _stream.CanWrite;
-
-            public override long Length => _stream.Length;
-
-            public override long Position { get => _stream.Position; set => _stream.Position = value; }
-
-            public override void Flush()
-            {
-                _stream.Flush();
-            }
-
-            public override int Read(byte[] buffer, int offset, int count)
-            {
-                var sentBytes = _stream.Position;
-                var readCount = _stream.Read(buffer, offset, count);
-                if (readCount > 0)
-                {
-                    _progress(sentBytes + readCount, _totalBytes);
-                }
-                return readCount;
-            }
-
-            public override long Seek(long offset, SeekOrigin origin)
-            {
-                return _stream.Seek(offset, origin);
-            }
-
-            public override void SetLength(long value)
-            {
-                throw new NotSupportedException();
-            }
-
-            public override void Write(byte[] buffer, int offset, int count)
-            {
-                throw new NotSupportedException();
-            }
-        }
-
         private static async System.Threading.Tasks.Task uploadBytes(AccountDataItem account, string imageName, IFile imageFile, CancellationToken cancellationToken)
         {
             UploadProgressReporter reporter = new UploadProgressReporter(account);
@@ -1239,46 +1183,14 @@ namespace PowerPlannerAppDataLibrary.SyncLayer
                 // https://stackoverflow.com/questions/16416601/c-sharp-httpclient-4-5-multipart-form-data-upload
                 using (Stream stream = await imageFile.OpenAsync(StorageEverywhere.FileAccess.Read))
                 {
-                    using (var client = new HttpClient())
+                    await FileUploader.UploadFileAsync(account, stream, imageName, new Progress<Tuple<long, long>>(progress => 
                     {
-                        using (var content = new MultipartFormDataContent())
-                        {
-                            HeadersHelper.SetLoginCredentials(content.Headers, account);
-                            HeadersHelper.SetApiKey(content.Headers);
-                            
-                            var streamContent = new StreamContent(new ProgressStream(stream, (sentBytes, totalBytes) =>
-                            {
-                                reporter.ReportBytesSent(sentBytes, totalBytes);
-                            }));
-
-                            DateTime lastSent = DateTime.MinValue;
-                            DateTime uploadStartTime = DateTime.Now;
-
-                            content.Add(streamContent, "image", imageName);
-
-                            using (var message = await client.PostAsync(Website.UploadApiUrl + "UploadImageMultiPart", content, cancellationToken))
-                            {
-                                message.EnsureSuccessStatusCode();
-
-                                using (var responseStream = await message.Content.ReadAsStreamAsync())
-                                {
-                                    using (var responseReader = new StreamReader(responseStream))
-                                    {
-                                        var resp = PowerPlannerJson.Deserialize<UploadImageResponse>(responseReader.ReadToEnd());
-                                        if (resp.Error != null)
-                                        {
-                                            throw new Exception(resp.Error);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    reporter.ReportDone();
+                        reporter.ReportBytesSent(progress.Item1, progress.Item2);
+                    }), cancellationToken);
                 }
 
                 //and we're done!
+                reporter.ReportDone();
             }
 
             catch (Exception ex)
