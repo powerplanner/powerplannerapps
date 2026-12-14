@@ -46,10 +46,42 @@ namespace Vx.Views
 
         public WeakReference<INativeComponent> NativeComponent { get; set; }
 
+        private EventHandler<SizeF> _componentSizeChangedHandler;
+        private EventHandler<bool> _mouseOverChangedHandler;
+
+        /// <summary>
+        /// Attaches a native host, rebuilding its content when replacing a previous host.
+        /// </summary>
         public void InitializeForDisplay(INativeComponent nativeComponent)
         {
+            INativeComponent previousComponent = null;
+            NativeComponent?.TryGetTarget(out previousComponent);
+
+            if (_hasInitializedForDisplay && ReferenceEquals(previousComponent, nativeComponent))
+            {
+                return;
+            }
+
+            if (previousComponent != null)
+            {
+                previousComponent.ComponentSizeChanged -= _componentSizeChangedHandler;
+                previousComponent.MouseOverChanged -= _mouseOverChangedHandler;
+            }
+
             NativeComponent = new WeakReference<INativeComponent>(nativeComponent);
-            InitializeForDisplayInternal(nativeComponent);
+            RenderedContent = null;
+            _prevSize = SizeF.Empty;
+            lock (this)
+            {
+                _dirty = true;
+            }
+
+            _componentSizeChangedHandler = new WeakEventHandler<SizeF>(NativeComponent_ComponentSizeChanged).Handler;
+            _mouseOverChangedHandler = new WeakEventHandler<bool>(NativeComponent_MouseOverChanged).Handler;
+            nativeComponent.ComponentSizeChanged += _componentSizeChangedHandler;
+            nativeComponent.MouseOverChanged += _mouseOverChangedHandler;
+
+            InitializeForDisplayInternal();
         }
 
         /// <summary>
@@ -58,7 +90,7 @@ namespace Vx.Views
         public virtual bool DelayFirstRenderTillSizePresent => false;
 
         private bool _hasInitializedForDisplay;
-        private void InitializeForDisplayInternal(INativeComponent nativeComponent)
+        private void InitializeForDisplayInternal()
         {
             //if (IsDependentOnBindingContext && BindingContext == null)
             //{
@@ -67,13 +99,12 @@ namespace Vx.Views
 
             if (_hasInitializedForDisplay)
             {
+                RenderActual();
                 return;
             }
 
             _hasInitializedForDisplay = true;
 
-            nativeComponent.ComponentSizeChanged += new WeakEventHandler<SizeF>(NativeComponent_ComponentSizeChanged).Handler;
-            nativeComponent.MouseOverChanged += new WeakEventHandler<bool>(NativeComponent_MouseOverChanged).Handler;
             Theme.ThemeChanged += new WeakEventHandler(Theme_ThemeChanged).Handler;
 
             Initialize();
