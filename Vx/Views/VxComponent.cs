@@ -436,7 +436,32 @@ namespace Vx.Views
                 return;
             }
 
-            PortableDispatcher.GetCurrentDispatcher().Run(RenderActual);
+            PortableDispatcher.GetCurrentDispatcher().Run(RenderActualIfHostAttached);
+        }
+
+        private void RenderActualIfHostAttached()
+        {
+            if (NativeComponent != null
+                && NativeComponent.TryGetTarget(out INativeComponent host)
+                && host is INativeComponentAttachment attachment
+                && !attachment.IsAttachedToDisplay)
+            {
+                // Stays dirty, and the host calls RenderPendingChanges once it's attached again
+                return;
+            }
+
+            RenderActual();
+        }
+
+        /// <summary>
+        /// Renders now if changes were held off while the host was detached from the display.
+        /// </summary>
+        public void RenderPendingChanges()
+        {
+            if (_dirty)
+            {
+                RenderOnDemand();
+            }
         }
 
         internal void MarkInternalComponentDirty()

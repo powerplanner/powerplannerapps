@@ -109,7 +109,7 @@ namespace Vx.iOS.Views
         {
             MarkMeasureDirty();
             SetNeedsLayout();
-            PropagateLayoutDirty(Superview);
+            PropagateLayoutDirty(this);
         }
 
         private static bool IsBounded(nfloat value)

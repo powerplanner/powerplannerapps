@@ -80,7 +80,7 @@ namespace Vx.iOS.Views
         {
             MarkMeasureDirty();
             SetNeedsLayout();
-            PropagateLayoutDirty(Superview);
+            PropagateLayoutDirty(this);
         }
 
         private int GetNumberOfColumns(nfloat width, int childCount)

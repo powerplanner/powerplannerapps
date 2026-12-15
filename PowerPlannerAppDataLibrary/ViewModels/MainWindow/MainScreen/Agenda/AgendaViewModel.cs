@@ -161,7 +161,7 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow.MainScreen.Agenda
                 };
             }
 
-            return new ListView
+            return new ListViewWithColumns
             {
                 Items = ItemsWithHeaders,
                 ItemTemplate = RenderItem,

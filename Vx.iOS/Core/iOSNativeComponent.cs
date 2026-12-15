@@ -12,8 +12,19 @@ using Vx.Views;
 
 namespace Vx.iOS
 {
-    public class iOSNativeComponent : UIContentView, INativeComponent
+    public class iOSNativeComponent : UIContentView, INativeComponent, INativeComponentAttachment
     {
+        public bool IsAttachedToDisplay => Window != null;
+
+        public override void MovedToWindow()
+        {
+            base.MovedToWindow();
+
+            if (Window != null)
+            {
+                Component.RenderPendingChanges();
+            }
+        }
         public Action<UIView> AfterViewChanged { get; set; }
 
         public VxComponent Component { get; private set; }

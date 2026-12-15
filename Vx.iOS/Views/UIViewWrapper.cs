@@ -139,7 +139,7 @@ namespace Vx.iOS.Views
         public void InvalidateMeasure()
         {
             _measureDirty = true;
-            UIPanel.PropagateLayoutDirty(View?.Superview);
+            UIPanel.PropagateLayoutDirty(View);
             View?.SetNeedsLayout();
         }
 

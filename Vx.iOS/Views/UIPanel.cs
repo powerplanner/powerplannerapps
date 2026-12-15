@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using CoreGraphics;
+using ObjCRuntime;
 using UIKit;
 using Vx.Views;
 
@@ -198,12 +199,12 @@ namespace Vx.iOS.Views
         }
 
         /// <summary>
-        /// Walks up from the given view marking every ancestor panel's measurement cache dirty and
+        /// Walks up from the given view's superview marking every ancestor panel's measurement cache dirty and
         /// scheduling a layout pass, stopping early once an already-dirty panel is reached.
         /// </summary>
-        internal static void PropagateLayoutDirty(UIView start)
+        internal static void PropagateLayoutDirty(UIView child)
         {
-            var v = start;
+            var v = GetSuperviewOrNull(child);
             while (v != null)
             {
                 // Stop before reaching a UIPickerView. The picker manages its own internal layout,
@@ -228,10 +229,27 @@ namespace Vx.iOS.Views
                         break;
                     }
                 }
-                v = v.Superview;
+                v = GetSuperviewOrNull(v);
             }
         }
 
+        /// <summary>
+        /// A component can re-render after its native view tree was detached and its managed wrappers
+        /// were collected, while the native parent is still alive pending dealloc. UIKit then returns a
+        /// native view with no managed instance and Superview throws a RuntimeException. Such a detached
+        /// tree has nothing left to lay out, so treat it as having no superview.
+        /// </summary>
+        private static UIView GetSuperviewOrNull(UIView view)
+        {
+            try
+            {
+                return view?.Superview;
+            }
+            catch (RuntimeException)
+            {
+                return null;
+            }
+        }
         private void Invalidate()
         {
             if (_holdingOffApplyingChanges)
@@ -243,7 +261,7 @@ namespace Vx.iOS.Views
             _measureDirty = true;
             SetNeedsLayout();
             InvalidateIntrinsicContentSize();
-            PropagateLayoutDirty(Superview);
+            PropagateLayoutDirty(this);
         }
 
         private bool _holdingOffApplyingChanges;

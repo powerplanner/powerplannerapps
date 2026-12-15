@@ -438,7 +438,6 @@
                         <Setter Target="RowEditing.Height" Value="*"/>
                         <Setter Target="RowNormal.Height" Value="0"/>
                         <Setter Target="EditingRoot.Visibility" Value="Visible"/>
-                        <Setter Target="EditingSliderBar.Visibility" Value="Collapsed"/>
                     </VisualState.Setters>
                 </VisualState>
 
