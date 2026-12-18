@@ -93,12 +93,7 @@ namespace InterfacesUWP
 
         private ObservableCollection<ColorItem> m_Colors;
         private ColorItem m_CustomColor;
-        private Windows.UI.Xaml.Controls.ColorPicker m_CustomPicker;
-
-        public static Lazy<bool> IsCustomPickerSupported = new Lazy<bool>(delegate
-        {
-            return ApiInformation.IsTypePresent("Windows.UI.Xaml.Controls.ColorPicker");
-        }, isThreadSafe: false);
+        private Microsoft.UI.Xaml.Controls.ColorPicker m_CustomPicker;
 
         private static ColorItem CreateCustomItem(Color color)
         {
@@ -114,18 +109,15 @@ namespace InterfacesUWP
             comboBox.ItemsSource = m_Colors;
             comboBox.SelectionChanged += ComboBox_SelectionChanged;
 
-            if (IsCustomPickerSupported.Value)
+            comboBox.Actions = new ComboBoxAction[]
             {
-                comboBox.Actions = new ComboBoxAction[]
+                new ComboBoxAction()
                 {
-                    new ComboBoxAction()
-                    {
-                        Title = "pick custom color",
-                        Symbol = Symbol.Edit,
-                        Action = ShowCustomPicker
-                    }
-                };
-            }
+                    Title = "pick custom color",
+                    Symbol = Symbol.Edit,
+                    Action = ShowCustomPicker
+                }
+            };
         }
 
         private void ComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -203,14 +195,9 @@ namespace InterfacesUWP
         {
             try
             {
-                if (!IsCustomPickerSupported.Value)
-                {
-                    return;
-                }
-
                 if (m_CustomPicker == null)
                 {
-                    m_CustomPicker = new Windows.UI.Xaml.Controls.ColorPicker();
+                    m_CustomPicker = new Microsoft.UI.Xaml.Controls.ColorPicker();
                     CustomColorPickerContainer.Child = m_CustomPicker;
                 }
 

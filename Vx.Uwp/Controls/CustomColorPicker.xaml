@@ -5,6 +5,7 @@
     xmlns:local="using:InterfacesUWP"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:muxc="using:Microsoft.UI.Xaml.Controls"
     mc:Ignorable="d"
     d:DesignHeight="300"
     d:DesignWidth="400">
@@ -56,7 +57,7 @@
                 <Flyout Placement="Bottom" Opening="Flyout_Opening">
                     <StackPanel Spacing="12" Width="280">
                         <!-- UWP Native ColorPicker -->
-                        <ColorPicker
+                        <muxc:ColorPicker
                             x:Name="MyColorPicker" 
                             ColorChanged="MyColorPicker_ColorChanged"
                             IsAlphaEnabled="False"

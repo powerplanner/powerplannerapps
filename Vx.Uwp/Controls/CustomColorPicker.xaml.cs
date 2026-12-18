@@ -60,7 +60,7 @@ namespace InterfacesUWP
             ColorChanged?.Invoke(this, Color);
         }
 
-        private void MyColorPicker_ColorChanged(Windows.UI.Xaml.Controls.ColorPicker sender, ColorChangedEventArgs args)
+        private void MyColorPicker_ColorChanged(Microsoft.UI.Xaml.Controls.ColorPicker sender, Microsoft.UI.Xaml.Controls.ColorChangedEventArgs args)
         {
             Color = MyColorPicker.Color;
         }
