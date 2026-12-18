@@ -452,9 +452,10 @@ namespace PowerPlannerAppDataLibrary.DataLayer
         {
             await Task.Run(async delegate
             {
-                using (await Locks.LockAccounts())
+                // Lock order must be data lock, then accounts lock (AccountDataStore.Get holds the data lock and calls Save, which takes the accounts lock)
+                using (await Locks.LockDataForWriteAsync("AccountsManager.Delete"))
                 {
-                    using (await Locks.LockDataForWriteAsync("AccountsManager.Delete"))
+                    using (await Locks.LockAccounts())
                     {
                         IFolder accountFolder = await FileHelper.GetAccountFolder(localAccountId);
 
@@ -469,9 +470,9 @@ namespace PowerPlannerAppDataLibrary.DataLayer
 
                             catch { }
                         }
-                    }
 
-                    _cachedAccounts.Remove(localAccountId);
+                        _cachedAccounts.Remove(localAccountId);
+                    }
                 }
             });
 

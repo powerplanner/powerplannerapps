@@ -326,14 +326,15 @@ namespace PowerPlannerAppDataLibrary.ViewModels.MainWindow
         {
             DataItemMegaItem holiday = await Task.Run(async delegate
             {
+                // Must be obtained before taking the data lock, since initializing the data store takes the data lock
+                var dataStore = await AccountDataStore.Get(localAccountId);
+                if (dataStore == null)
+                {
+                    return null;
+                }
+
                 using (await Locks.LockDataForReadAsync("HandleViewHolidayActivation"))
                 {
-                    var dataStore = await AccountDataStore.Get(localAccountId);
-                    if (dataStore == null)
-                    {
-                        return null;
-                    }
-
                     return dataStore.GetHoliday(holidayId);
                 }
             });

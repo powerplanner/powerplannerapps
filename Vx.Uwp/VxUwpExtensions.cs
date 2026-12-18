@@ -167,6 +167,11 @@ namespace Vx.Uwp
 
                 if (view is Vx.Views.ListView)
                 {
+                    if (view is Vx.Views.ListViewWithColumns)
+                    {
+                        return new UwpListViewWithColumns();
+                    }
+
                     return new UwpListView();
                 }
 

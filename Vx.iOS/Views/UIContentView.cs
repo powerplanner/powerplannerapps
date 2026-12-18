@@ -60,7 +60,7 @@ namespace Vx.iOS.Views
             // Auto-Layout-pinned Vx root (e.g. a self-sizing UITableView cell host), a change to
             // its content or padding must make the host re-query the height.
             InvalidateIntrinsicContentSize();
-            PropagateLayoutDirty(Superview);
+            PropagateLayoutDirty(this);
         }
 
         public override CGSize MeasureContent(CGSize available)

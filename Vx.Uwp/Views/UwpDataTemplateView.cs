@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.UI.Xaml.Controls;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -91,6 +92,53 @@ namespace Vx.Uwp.Views
             if (Content == null && ItemTemplate != null && Data != null)
             {
                 Content = _component.Render();
+            }
+            else
+            {
+                if (ItemTemplate == null)
+                    System.Diagnostics.Debug.WriteLine("ItemTemplate null");
+                if (Data == null)
+                    System.Diagnostics.Debug.WriteLine("Data null");
+            }
+        }
+
+
+
+        public partial class Factory : ElementFactory
+        {
+            private readonly Func<object, View> _vxItemTemplate;
+            private readonly Stack<UwpDataTemplateView> _recyclePool = [];
+            public Factory(Func<object, View> vxItemTemplate)
+            {
+                _vxItemTemplate = vxItemTemplate;
+            }
+
+            protected override UIElement GetElementCore(Microsoft.UI.Xaml.Controls.ElementFactoryGetArgs args)
+            {
+                UwpDataTemplateView dtv;
+
+                if (_recyclePool.Any())
+                {
+                    dtv = _recyclePool.Pop();
+                }
+                else
+                {
+                    dtv = new UwpDataTemplateView
+                    {
+                        ItemTemplate = _vxItemTemplate
+                    };
+                }
+
+                dtv.Data = args.Data;
+                return dtv;
+            }
+
+            protected override void RecycleElementCore(Microsoft.UI.Xaml.Controls.ElementFactoryRecycleArgs args)
+            {
+                if (args.Element is UwpDataTemplateView dtv)
+                {
+                    _recyclePool.Push(dtv);
+                }
             }
         }
     }
